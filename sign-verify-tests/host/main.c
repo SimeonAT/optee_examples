@@ -41,7 +41,7 @@
 
 #include <common.h>
 
-void ed25519_example() 
+void sign_verify()
 {
 	TEEC_Result res;
 	TEEC_Context ctx;
@@ -121,6 +121,6 @@ void ed25519_example()
 
 int main(void)
 {
-  ed25519_example();
+  sign_verify();
 	return 0;
 }
