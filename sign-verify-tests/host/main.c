@@ -28,7 +28,6 @@
 #include <err.h>
 #include <stdio.h>
 #include <string.h>
-#include <assert.h>
 
 #include <Hacl_Ed25519.h>
 #include <Hacl_HKDF.h>
@@ -162,7 +161,12 @@ int main(void)
   Hacl_Ed25519_sign(signature, private_key, sizeof(message), (uint8_t *) message);
   hexdump(signature, sizeof(signature), "--- Signature ---");
 
-  
-
+  bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), message, signature);
+  if (valid) {
+    printf("The signature is valid!\n");
+  }
+  else {
+    printf("The signature is NOT valid.\n");
+  }
 	return 0;
 }
