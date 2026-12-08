@@ -50,9 +50,6 @@
  */
 void generate(uint8_t *private_key, uint8_t *public_key) 
 {
-  assert(sizeof(private_key) == ED_25519_PRIVATE_KEY_LENGTH);
-  assert(sizeof(public_key) == ED_25519_PUBLIC_KEY_LENGTH);
-
   char *salt = "This is a test salt!";
   char *ikm = "This a test input key material!";
   char *ad = "This is test associated data!";
@@ -64,10 +61,7 @@ void generate(uint8_t *private_key, uint8_t *public_key)
                              sizeof(ikm));
   Hacl_HKDF_expand_sha2_256(private_key, prk, sizeof(prk), (uint8_t *) ad, sizeof(ad),
                             ED_25519_PRIVATE_KEY_LENGTH);
-  
-  hexdump(private_key, sizeof(private_key), " --- Private Key ---");
 
-  ClearBufMem(public_key, sizeof(public_key));
   Hacl_Ed25519_secret_to_public(public_key, private_key);
   return;
 }
@@ -152,6 +146,15 @@ void sign_verify()
 
 int main(void)
 {
-  sign_verify();
+  uint8_t private_key[ED_25519_PRIVATE_KEY_LENGTH];
+  uint8_t public_key [ED_25519_PUBLIC_KEY_LENGTH];
+
+  ClearBufMem(private_key, sizeof(private_key));
+  ClearBufMem(public_key, sizeof(public_key));
+
+  generate(private_key, public_key);
+
+  hexdump(private_key, sizeof(private_key), " --- Private Key ---");
+  hexdump(public_key, sizeof(public_key), "--- Public Key ---");
 	return 0;
 }
