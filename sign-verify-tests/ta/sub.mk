@@ -47,7 +47,7 @@ incdirs_ext-y += $(HACL_CONFIGS)
 # Include header file with common utilities used by both the TA and the Host.
 incdirs_ext-y += ../common
 
-srcs-y += hacl_example_ta.c
+srcs-y += sign_verify_test.c
 srcs-y += random_bytes.c
 srcs-y += ../common/common.c
 
