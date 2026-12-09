@@ -143,25 +143,20 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
   uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
   uint8_t signature[ED25519_SIGNATURE_LENGTH];
   uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
-  TEE_Time start_time, end_time;
 
   ClearBufMem(private_key, sizeof(private_key));
   ClearBufMem(public_key, sizeof(public_key));
   ClearBufMem(message, sizeof(message));
-  ClearBufMem(&start_time, sizeof(start_time));
-  ClearBufMem(&end_time, sizeof(end_time));
 
   Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
   Lib_RandomBuffer_System_randombytes(message, sizeof(message));
 
-  TEE_GetSystemTime(&start_time);
+  uint64_t start_time = get_time_us();
   Hacl_Ed25519_secret_to_public(public_key, private_key);
-  TEE_GetSystemTime(&end_time);
+  uint64_t end_time = get_time_us();
 
-  printf("Start Time is %" PRIu32 " secs and %" PRIu32 " ms.\n",
-         start_time.seconds, start_time.millis);
-  printf("End Time is %" PRIu32 " secs and %" PRIu32 " ms.\n",
-         end_time.seconds, end_time.millis);
+  printf("Start Time is %" PRIu32 " ms", start_time);
+  printf("End Time is %" PRIu32 " ms", end_time);
 
   // hexdump(private_key, sizeof(private_key), " --- Private Key ---");
   // hexdump(public_key, sizeof(public_key), "--- Public Key ---");
