@@ -35,7 +35,7 @@
 /* To get the TA UUID definition */
 #include <sign_verify_tests.h>
 
-#define TA_UUID				TA_HELLO_WORLD_UUID
+#define TA_UUID				TA_SIGN_VERIFY_TESTS_UUID
 
 /*
  * TA properties: multi-instance TA, no specific attribute

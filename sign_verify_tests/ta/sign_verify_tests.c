@@ -124,8 +124,6 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
 
   (void)&params;
 
-  printf("Hello World!\n");
-
   uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
   uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
   uint8_t signature[ED25519_SIGNATURE_LENGTH];
@@ -133,7 +131,8 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
   ClearBufMem(private_key, sizeof(private_key));
   ClearBufMem(public_key, sizeof(public_key));
 
-  generate(private_key, public_key);
+  Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
+  Hacl_Ed25519_secret_to_public(public_key, private_key);
 
   hexdump(private_key, sizeof(private_key), " --- Private Key ---");
   hexdump(public_key, sizeof(public_key), "--- Public Key ---");
