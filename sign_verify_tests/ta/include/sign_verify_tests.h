@@ -38,4 +38,6 @@
 /* The function IDs implemented in this TA */
 #define TA_RUN_TESTS_VALUE 0
 
-#endif /*TA_HELLO_WORLD_H*/
+void generate(uint8_t *private_key, uint8_t *public_key);
+
+#endif /*TA_SIGN_VERIFY_H*/
