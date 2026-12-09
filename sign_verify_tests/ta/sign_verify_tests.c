@@ -24,13 +24,14 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-
 #include <tee_internal_api.h>
 #include <tee_internal_api_extensions.h>
 
 #include <Hacl_Ed25519.h>
 #include <Hacl_HKDF.h>
 #include <Lib_RandomBuffer_System.h>
+
+#include <arm_user_sysreg.h>
 
 #include <sign_verify_tests.h>
 #include <common.h>
