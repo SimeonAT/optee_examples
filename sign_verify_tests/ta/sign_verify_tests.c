@@ -126,29 +126,30 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
 
   printf("Hello World!\n");
 
-  // uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
-  // uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
-  // uint8_t signature[ED25519_SIGNATURE_LENGTH];
+  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
+  uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
+  uint8_t signature[ED25519_SIGNATURE_LENGTH];
 
-  // ClearBufMem(private_key, sizeof(private_key));
-  // ClearBufMem(public_key, sizeof(public_key));
+  ClearBufMem(private_key, sizeof(private_key));
+  ClearBufMem(public_key, sizeof(public_key));
 
-  // generate(private_key, public_key);
+  generate(private_key, public_key);
 
-  // hexdump(private_key, sizeof(private_key), " --- Private Key ---");
-  // hexdump(public_key, sizeof(public_key), "--- Public Key ---");
+  hexdump(private_key, sizeof(private_key), " --- Private Key ---");
+  hexdump(public_key, sizeof(public_key), "--- Public Key ---");
 
-  // char *message = "Hello World!";
-  // Hacl_Ed25519_sign(signature, private_key, sizeof(message), (uint8_t *) message);
-  // hexdump(signature, sizeof(signature), "--- Signature ---");
+  const char *message = "Hello World!";
+  Hacl_Ed25519_sign(signature, private_key, sizeof(message), (uint8_t *) message);
+  hexdump(signature, sizeof(signature), "--- Signature ---");
 
-  // bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), message, signature);
-  // if (valid) {
-  //   printf("The signature is valid!\n");
-  // }
-  // else {
-  //   printf("The signature is NOT valid.\n");
-  // }
+  bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), 
+                                   (uint8_t *) message, signature);
+  if (valid) {
+    printf("The signature is valid!\n");
+  }
+  else {
+    printf("The signature is NOT valid.\n");
+  }
 
   return TEE_SUCCESS;
 }
