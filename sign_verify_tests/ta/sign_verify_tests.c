@@ -94,6 +94,21 @@ void TA_CloseSessionEntryPoint(void __maybe_unused *sess_ctx)
 }
 
 /**
+ * This function utilizes the API provided by `arm_user_sysreg.h` to get the
+ * elapsed time in microseconds. The code for this function is from:
+ * https://github.com/OP-TEE/optee_os/issues/3513
+ * 
+ * The GitHub issue linekd below was an additional helpful resource as well:
+ * https://github.com/OP-TEE/optee_os/issues/6034
+ */
+uint64_t get_time_us()
+{
+  uint64_t cntpct = read_cntpct();
+  uint32_t cntfrq = read_cntfrq();
+  return (cntpct * 1000000) / cntfrq;
+}
+
+/**
  * Wrapper function for HKDF SHA-256 key generation.
  * 
  * @param[out] 32 byte private key
