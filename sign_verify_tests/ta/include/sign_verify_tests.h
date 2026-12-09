@@ -31,7 +31,7 @@
  * This UUID is generated with UUID generator at:
  * https://www.uuidgenerator.net/version4
  */
-#define TA_HELLO_WORLD_UUID \
+#define TA_SIGN_VERIFY_TESTS_UUID \
 	{ 0x26cc4f93, 0x0251, 0x4c18, \
 		{ 0xaf, 0x25, 0x46, 0x78, 0x29, 0x18, 0x7d, 0x92} }
 
