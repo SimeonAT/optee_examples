@@ -108,30 +108,6 @@ uint64_t get_time_us()
   return (cntpct * 1000000) / cntfrq;
 }
 
-/**
- * Wrapper function for HKDF SHA-256 key generation.
- * 
- * @param[out] 32 byte private key
- * @param[out] 32 byte public key 
- */
-void generate(uint8_t *private_key, uint8_t *public_key) 
-{
-  const char *salt = "This is a test salt!";
-  const char *ikm = "This a test input key material!";
-  const char *ad = "This is test associated data!";
-
-  uint8_t prk[SHA2_256_HASH_LENGTH];
-  ClearBufMem(prk, sizeof(prk));
-
-  Hacl_HKDF_extract_sha2_256(prk, (uint8_t *) salt, sizeof(salt), (uint8_t *) ikm, 
-                             sizeof(ikm));
-  Hacl_HKDF_expand_sha2_256(private_key, prk, sizeof(prk), (uint8_t *) ad, sizeof(ad),
-                            ED25519_PRIVATE_KEY_LENGTH);
-
-  Hacl_Ed25519_secret_to_public(public_key, private_key);
-  return;
-}
-
 static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4]) 
 {
 	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
