@@ -24,9 +24,8 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef TA_HELLO_WORLD_H
-#define TA_HELLO_WORLD_H
-
+#ifndef TA_SIGN_VERIFY_H
+#define TA_SIGN_VERIFY_H
 
 /*
  * This UUID is generated with UUID generator at:
@@ -37,7 +36,6 @@
 		{ 0xaf, 0x25, 0x46, 0x78, 0x29, 0x18, 0x7d, 0x92} }
 
 /* The function IDs implemented in this TA */
-#define TA_HELLO_WORLD_CMD_INC_VALUE		0
-#define TA_HELLO_WORLD_CMD_DEC_VALUE		1
+#define TA_RUN_TESTS_VALUE 0
 
 #endif /*TA_HELLO_WORLD_H*/

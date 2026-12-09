@@ -33,7 +33,7 @@
 #define USER_TA_HEADER_DEFINES_H
 
 /* To get the TA UUID definition */
-#include <hacl_ta.h>
+#include <sign_verify_tests.h>
 
 #define TA_UUID				TA_HELLO_WORLD_UUID
 

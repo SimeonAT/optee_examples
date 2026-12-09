@@ -37,7 +37,7 @@
 #include <tee_client_api.h>
 
 /* For the UUID (found in the TA's h-file(s)) */
-#include <hacl_ta.h>
+#include <sign_verify_tests.h>
 
 #include <common.h>
 
@@ -131,7 +131,7 @@ void sign_verify()
   op.params[2].tmpref.buffer = (void *) signature;
   op.params[2].tmpref.size = sizeof(signature);
 
-	res = TEEC_InvokeCommand(&sess, TA_HELLO_WORLD_CMD_INC_VALUE, &op, &err_origin);
+	res = TEEC_InvokeCommand(&sess, TA_RUN_TESTS_VALUE, &op, &err_origin);
 	if (res != TEEC_SUCCESS)
   {
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
@@ -145,28 +145,31 @@ void sign_verify()
 
 int main(void)
 {
-  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
-  uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
-  uint8_t signature[ED25519_SIGNATURE_LENGTH];
+	TEEC_Result res;
+	TEEC_Context ctx;
+	TEEC_Session sess;
+	TEEC_Operation op;
+	TEEC_UUID uuid = TA_HELLO_WORLD_UUID;
+	uint32_t err_origin;
 
-  ClearBufMem(private_key, sizeof(private_key));
-  ClearBufMem(public_key, sizeof(public_key));
-
-  generate(private_key, public_key);
-
-  hexdump(private_key, sizeof(private_key), " --- Private Key ---");
-  hexdump(public_key, sizeof(public_key), "--- Public Key ---");
-
-  char *message = "Hello World!";
-  Hacl_Ed25519_sign(signature, private_key, sizeof(message), (uint8_t *) message);
-  hexdump(signature, sizeof(signature), "--- Signature ---");
-
-  bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), message, signature);
-  if (valid) {
-    printf("The signature is valid!\n");
+	res = TEEC_InitializeContext(NULL, &ctx);
+	if (res != TEEC_SUCCESS) {
+    errx(1, "TEEC_InitializeContext failed with code 0x%x", res);
   }
-  else {
-    printf("The signature is NOT valid.\n");
+
+	res = TEEC_OpenSession(&ctx, &sess, &uuid, TEEC_LOGIN_PUBLIC, NULL, NULL, &err_origin);
+	if (res != TEEC_SUCCESS) {
+    errx(1, "TEEC_Opensession failed with code 0x%x origin 0x%x", res, err_origin);
   }
+
+	memset(&op, 0, sizeof(op));
+	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
+
+  res = TEEC_InvokeCommand(&sess, TA_RUN_TESTS_VALUE, &op, &err_origin);
+	if (res != TEEC_SUCCESS)
+  {
+    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
+  }
+
 	return 0;
 }

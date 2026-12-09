@@ -29,9 +29,10 @@
 #include <tee_internal_api_extensions.h>
 
 #include <Hacl_Ed25519.h>
+#include <Hacl_HKDF.h>
 #include <Lib_RandomBuffer_System.h>
 
-#include <hacl_ta.h>
+#include <sign_verify_tests.h>
 #include <common.h>
 
 /*
@@ -91,35 +92,65 @@ void TA_CloseSessionEntryPoint(void __maybe_unused *sess_ctx)
   return;
 }
 
-static TEE_Result verify(uint32_t param_types, TEE_Param params[4])
+/**
+ * Wrapper function for HKDF SHA-256 key generation.
+ * 
+ * @param[out] 32 byte private key
+ * @param[out] 32 byte public key 
+ */
+void generate(uint8_t *private_key, uint8_t *public_key) 
 {
-	uint32_t exp_param_types = TEE_PARAM_TYPES(
-    TEE_PARAM_TYPE_MEMREF_INPUT,   // public key
-    TEE_PARAM_TYPE_MEMREF_INPUT,   // message
-    TEE_PARAM_TYPE_MEMREF_INPUT,   // signature
-    TEE_PARAM_TYPE_NONE
-  );
-  if (param_types != exp_param_types) { 
-    return TEE_ERROR_BAD_PARAMETERS;
-  }
+  const char *salt = "This is a test salt!";
+  const char *ikm = "This a test input key material!";
+  const char *ad = "This is test associated data!";
 
-  uint8_t *public_key = (uint8_t *) params[0].memref.buffer;
+  uint8_t prk[SHA2_256_HASH_LENGTH];
+  ClearBufMem(prk, sizeof(prk));
 
-  uint8_t *message = (uint8_t *) params[1].memref.buffer;
-  uint32_t msg_len = params[1].memref.size;
+  Hacl_HKDF_extract_sha2_256(prk, (uint8_t *) salt, sizeof(salt), (uint8_t *) ikm, 
+                             sizeof(ikm));
+  Hacl_HKDF_expand_sha2_256(private_key, prk, sizeof(prk), (uint8_t *) ad, sizeof(ad),
+                            ED25519_PRIVATE_KEY_LENGTH);
 
-  uint8_t *signature = (uint8_t *) params[2].memref.buffer;
+  Hacl_Ed25519_secret_to_public(public_key, private_key);
+  return;
+}
 
-  hexdump(signature, params[2].memref.size, "--- Signature --- ");
+static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4]) 
+{
+	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
+                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
+  if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
-  bool valid = Hacl_Ed25519_verify(public_key, msg_len, message, signature);
-  if (valid) {
-    printf("The signature is valid!\n");
-  }
-  else {
-    printf("The signature is NOT valid.\n");
-  }
-	return TEE_SUCCESS;
+  (void)&params;
+
+  printf("Hello World!\n");
+
+  // uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
+  // uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
+  // uint8_t signature[ED25519_SIGNATURE_LENGTH];
+
+  // ClearBufMem(private_key, sizeof(private_key));
+  // ClearBufMem(public_key, sizeof(public_key));
+
+  // generate(private_key, public_key);
+
+  // hexdump(private_key, sizeof(private_key), " --- Private Key ---");
+  // hexdump(public_key, sizeof(public_key), "--- Public Key ---");
+
+  // char *message = "Hello World!";
+  // Hacl_Ed25519_sign(signature, private_key, sizeof(message), (uint8_t *) message);
+  // hexdump(signature, sizeof(signature), "--- Signature ---");
+
+  // bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), message, signature);
+  // if (valid) {
+  //   printf("The signature is valid!\n");
+  // }
+  // else {
+  //   printf("The signature is NOT valid.\n");
+  // }
+
+  return TEE_SUCCESS;
 }
 
 /*
@@ -133,5 +164,5 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
 {
 	(void)&sess_ctx;
   (void)&cmd_id;
-	return verify(param_types, params);
+	return sign_verify_test(param_types, params);
 }
