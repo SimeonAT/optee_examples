@@ -127,9 +127,11 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
   uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
   uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
   uint8_t signature[ED25519_SIGNATURE_LENGTH];
+  uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
 
   ClearBufMem(private_key, sizeof(private_key));
   ClearBufMem(public_key, sizeof(public_key));
+  ClearBufMem(message, sizeof(message));
 
   Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
   Hacl_Ed25519_secret_to_public(public_key, private_key);
@@ -137,8 +139,8 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
   hexdump(private_key, sizeof(private_key), " --- Private Key ---");
   hexdump(public_key, sizeof(public_key), "--- Public Key ---");
 
-  const char *message = "Hello World!";
-  Hacl_Ed25519_sign(signature, private_key, sizeof(message), (uint8_t *) message);
+  Lib_RandomBuffer_System_randombytes(message, sizeof(message));
+  Hacl_Ed25519_sign(signature, private_key, sizeof(message), message);
   hexdump(signature, sizeof(signature), "--- Signature ---");
 
   bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), 
