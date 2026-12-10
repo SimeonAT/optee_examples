@@ -27,12 +27,6 @@
 #include <tee_internal_api.h>
 #include <tee_internal_api_extensions.h>
 
-#include <Hacl_Ed25519.h>
-#include <Hacl_HKDF.h>
-#include <Lib_RandomBuffer_System.h>
-
-#include <arm_user_sysreg.h>
-
 #include <context_switch.h>
 #include <common.h>
 
