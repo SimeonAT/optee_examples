@@ -127,12 +127,12 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
   Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
   Lib_RandomBuffer_System_randombytes(message, sizeof(message));
 
-  uint64_t start_time = get_time_us();
+  // uint64_t start_time = get_time_us();
   Hacl_Ed25519_secret_to_public(public_key, private_key);
-  uint64_t end_time = get_time_us();
+  // uint64_t end_time = get_time_us();
 
-  printf("Start Time is %" PRIu32 " ms", start_time);
-  printf("End Time is %" PRIu32 " ms", end_time);
+  // printf("Start Time is %" PRIu32 " ms", start_time);
+  // printf("End Time is %" PRIu32 " ms", end_time);
 
   // hexdump(private_key, sizeof(private_key), " --- Private Key ---");
   // hexdump(public_key, sizeof(public_key), "--- Public Key ---");
