@@ -40,21 +40,13 @@
  * Called when the instance of the TA is created. This is the first call in
  * the TA.
  */
-TEE_Result TA_CreateEntryPoint(void)
-{
-	// DMSG("Created TA Entry Point.\n");
-	return TEE_SUCCESS;
-}
+TEE_Result TA_CreateEntryPoint(void) { return TEE_SUCCESS; }
 
 /*
  * Called when the instance of the TA is destroyed if the TA has not
  * crashed or panicked. This is the last call in the TA.
  */
-void TA_DestroyEntryPoint(void)
-{
-	// DMSG("Destroyed TA Entry Point.\n");
-  return;
-}
+void TA_DestroyEntryPoint(void) { return; }
 
 /*
  * Called when a new session is opened to the TA. *sess_ctx can be updated
@@ -66,15 +58,9 @@ TEE_Result TA_OpenSessionEntryPoint(uint32_t param_types,
 		TEE_Param __maybe_unused params[4],
 		void __maybe_unused **sess_ctx)
 {
-	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE,
-						   TEE_PARAM_TYPE_NONE,
-						   TEE_PARAM_TYPE_NONE,
-						   TEE_PARAM_TYPE_NONE);
-
-	DMSG("has been called");
-
-	if (param_types != exp_param_types)
-		return TEE_ERROR_BAD_PARAMETERS;
+	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
+                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
+	if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
 	/* Unused parameters */
 	(void)&params;
@@ -100,7 +86,6 @@ static TEE_Result context_switch_test(uint32_t param_types, TEE_Param params[4])
   if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
   (void)&params;
-
   return TEE_SUCCESS;
 }
 
