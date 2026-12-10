@@ -28,7 +28,7 @@
 #include <err.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/time.h>
+#include <time.h>
 
 /* OP-TEE TEE client API (built by optee_client) */
 #include <tee_client_api.h>
@@ -60,15 +60,15 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  struct timeval start_time;
-  struct timeval end_time;
+  struct timespec start_time;
+  struct timespec end_time;
 
   ClearBufMem(&start_time, sizeof(start_time));
   ClearBufMem(&end_time, sizeof(end_time));
 
   gettimeofday(&start_time, NULL);
   printf("Start Time Seconds: %lu \n", start_time.tv_sec);
-  printf("Start Time Microseconds: %lu \n", start_time.tv_usec);
+  printf("Start Time Nanoseconds: %lu \n", start_time.tv_nsec);
   
   res = TEEC_InvokeCommand(&sess, TA_RUN_TESTS_VALUE, &op, &err_origin);
 	if (res != TEEC_SUCCESS)
@@ -78,7 +78,7 @@ int main(void)
 
   gettimeofday(&end_time, NULL);
   printf("End Time Seconds: %lu \n", end_time.tv_sec);
-  printf("End Time Microseconds: %lu \n", end_time.tv_usec);
+  printf("End Time Nanoseconds: %lu \n", end_time.tv_nsec);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
