@@ -55,6 +55,29 @@ uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
   return elapsed;
 }
 
+void context_switch_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
+{
+  struct timespec start_time;
+  struct timespec end_time;
+
+  ClearBufMem(&start_time, sizeof(start_time));
+  ClearBufMem(&end_time, sizeof(end_time));
+
+  clock_gettime(CLOCK_REALTIME, &start_time);
+
+  TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TESTS_VALUE, op, err_origin);
+	if (res != TEEC_SUCCESS)
+  {
+    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
+  }
+
+  clock_gettime(CLOCK_REALTIME, &end_time);
+  uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
+
+  printf("\nNanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
+  return;
+}
+
 int main(void)
 {
 	TEEC_Result res;
@@ -77,24 +100,8 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  struct timespec start_time;
-  struct timespec end_time;
+  context_switch_test(&sess, &op, &err_origin);
 
-  ClearBufMem(&start_time, sizeof(start_time));
-  ClearBufMem(&end_time, sizeof(end_time));
-
-  clock_gettime(CLOCK_REALTIME, &start_time);
-
-  res = TEEC_InvokeCommand(&sess, TA_RUN_TESTS_VALUE, &op, &err_origin);
-	if (res != TEEC_SUCCESS)
-  {
-    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
-  }
-
-  clock_gettime(CLOCK_REALTIME, &end_time);
-  uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
-
-  printf("\nNanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
 	return 0;
