@@ -38,6 +38,13 @@
 
 #include <common.h>
 
+uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
+{
+  uint32_t ns_start = SECONDS_TO_NS(start.tv_sec) + start.tv_nsec;
+  uint32_t ns_end = SECONDS_TO_NS(end.tv_nsec) + end.tv_nsec;
+  return ns_start - ns_end;
+}
+
 int main(void)
 {
 	TEEC_Result res;
@@ -80,7 +87,8 @@ int main(void)
   printf("End Time Seconds: %lu \n", end_time.tv_sec);
   printf("End Time Nanoseconds: %lu \n", end_time.tv_nsec);
 
-  gettimeofday(&end_time, NULL);
+  uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
+  printf("\nNanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
