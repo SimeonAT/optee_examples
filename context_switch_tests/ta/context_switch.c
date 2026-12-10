@@ -33,7 +33,7 @@
 
 #include <arm_user_sysreg.h>
 
-#include <sign_verify_tests.h>
+#include <context_switch.h>
 #include <common.h>
 
 /*

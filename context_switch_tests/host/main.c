@@ -37,7 +37,7 @@
 #include <tee_client_api.h>
 
 /* For the UUID (found in the TA's h-file(s)) */
-#include <sign_verify_tests.h>
+#include <context_switch.h>
 
 #include <common.h>
 
@@ -47,7 +47,7 @@ int main(void)
 	TEEC_Context ctx;
 	TEEC_Session sess;
 	TEEC_Operation op;
-	TEEC_UUID uuid = TA_SIGN_VERIFY_TESTS_UUID;
+	TEEC_UUID uuid = TA_CONTEXT_SWITCH_UUID;
 	uint32_t err_origin;
 
 	res = TEEC_InitializeContext(NULL, &ctx);

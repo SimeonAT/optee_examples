@@ -24,20 +24,18 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef TA_SIGN_VERIFY_H
-#define TA_SIGN_VERIFY_H
+#ifndef TA_CONTEXT_SWITCH_H
+#define TA_CONTEXT_SWITCH_H
 
 /*
  * This UUID is generated with UUID generator at:
  * https://www.uuidgenerator.net/version4
  */
-#define TA_SIGN_VERIFY_TESTS_UUID \
+#define TA_CONTEXT_SWITCH_UUID \
 	{ 0x26cc4f93, 0x0251, 0x4c18, \
 		{ 0xaf, 0x25, 0x46, 0x78, 0x29, 0x18, 0x7d, 0x92} }
 
 /* The function IDs implemented in this TA */
 #define TA_RUN_TESTS_VALUE 0
 
-void generate(uint8_t *private_key, uint8_t *public_key);
-
-#endif /*TA_SIGN_VERIFY_H*/
+#endif /*TA_CONTEXT_SWITCH_H*/

@@ -33,9 +33,9 @@
 #define USER_TA_HEADER_DEFINES_H
 
 /* To get the TA UUID definition */
-#include <sign_verify_tests.h>
+#include <context_switch.h>
 
-#define TA_UUID				TA_SIGN_VERIFY_TESTS_UUID
+#define TA_UUID				TA_CONTEXT_SWITCH_UUID
 
 /*
  * TA properties: multi-instance TA, no specific attribute
