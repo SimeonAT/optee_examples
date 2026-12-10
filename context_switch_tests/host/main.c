@@ -41,8 +41,8 @@
 uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
 {
   uint32_t ns_start = SECONDS_TO_NS(start.tv_sec) + start.tv_nsec;
-  uint32_t ns_end = SECONDS_TO_NS(end.tv_nsec) + end.tv_nsec;
-  return ns_start - ns_end;
+  uint32_t ns_end = SECONDS_TO_NS(end.tv_sec) + end.tv_nsec;
+  return ns_end - ns_start;
 }
 
 int main(void)
