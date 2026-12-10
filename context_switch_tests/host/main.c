@@ -29,20 +29,30 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <assert.h>
 
-/* OP-TEE TEE client API (built by optee_client) */
 #include <tee_client_api.h>
 
-/* For the UUID (found in the TA's h-file(s)) */
 #include <context_switch.h>
-
 #include <common.h>
 
+/**
+ * We can use unsigned 32 bit integers for nanoseconds, as per the manpage:
+ * https://manpages.debian.org/unstable/manpages-dev/timespec.3type.en.html
+ * 
+ * `tv_nsec` can be casted into any 32 bit integer.
+ */
 uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
 {
   uint32_t ns_start = SECONDS_TO_NS(start.tv_sec) + start.tv_nsec;
   uint32_t ns_end = SECONDS_TO_NS(end.tv_sec) + end.tv_nsec;
-  return ns_end - ns_start;
+  uint32_t elapsed = ns_end - ns_start;
+
+  // Check that there is no integer overflow.
+  assert(elapsed <= ns_start);
+  assert(elapsed <= ns_end);
+
+  return elapsed;
 }
 
 int main(void)
@@ -74,8 +84,6 @@ int main(void)
   ClearBufMem(&end_time, sizeof(end_time));
 
   clock_gettime(CLOCK_REALTIME, &start_time);
-  printf("Start Time Seconds: %lu \n", start_time.tv_sec);
-  printf("Start Time Nanoseconds: %lu \n", start_time.tv_nsec);
 
   res = TEEC_InvokeCommand(&sess, TA_RUN_TESTS_VALUE, &op, &err_origin);
 	if (res != TEEC_SUCCESS)
@@ -84,12 +92,9 @@ int main(void)
   }
 
   clock_gettime(CLOCK_REALTIME, &end_time);
-  printf("End Time Seconds: %lu \n", end_time.tv_sec);
-  printf("End Time Nanoseconds: %lu \n", end_time.tv_nsec);
-
   uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
-  printf("\nNanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
 
+  printf("\nNanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
 	return 0;
