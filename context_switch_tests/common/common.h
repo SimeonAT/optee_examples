@@ -17,6 +17,7 @@
 
 #define ClearBufMem(buffer, size) memset(buffer, 0, size)
 
+#define NS_TO_US(ns) ns / 1000
 #define US_TO_MS(us) us / 1000
 #define MS_TO_US(ms) ms * 1000
 
@@ -30,5 +31,7 @@
 
 #define MINUTES_TO_SECONDS(mins) mins * 60
 #define SECONDS_TO_MINUTES(secs) secs / 60
+
+#define NS_TO_MS(ns) US_TO_MS(NS_TO_US(ns))
 
 void hexdump(uint8_t *buffer, size_t size, const char* print_string);
