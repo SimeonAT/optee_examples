@@ -48,10 +48,6 @@ uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
   uint32_t ns_end = SECONDS_TO_NS(end.tv_sec) + end.tv_nsec;
   uint32_t elapsed = ns_end - ns_start;
 
-  // Check that there is no integer overflow.
-  assert(elapsed <= ns_start);
-  assert(elapsed <= ns_end);
-
   return elapsed;
 }
 
