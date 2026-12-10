@@ -42,7 +42,7 @@
  */
 TEE_Result TA_CreateEntryPoint(void)
 {
-	DMSG("Created TA Entry Point.\n");
+	// DMSG("Created TA Entry Point.\n");
 	return TEE_SUCCESS;
 }
 
@@ -52,7 +52,7 @@ TEE_Result TA_CreateEntryPoint(void)
  */
 void TA_DestroyEntryPoint(void)
 {
-	DMSG("Destroyed TA Entry Point.\n");
+	// DMSG("Destroyed TA Entry Point.\n");
   return;
 }
 
@@ -93,61 +93,13 @@ void TA_CloseSessionEntryPoint(void __maybe_unused *sess_ctx)
   return;
 }
 
-/**
- * This function utilizes the API provided by `arm_user_sysreg.h` to get the
- * elapsed time in microseconds. The code for this function is from:
- * https://github.com/OP-TEE/optee_os/issues/3513
- * 
- * The GitHub issue linekd below was an additional helpful resource as well:
- * https://github.com/OP-TEE/optee_os/issues/6034
- */
-uint64_t get_time_us()
-{
-  uint64_t cntpct = read_cntpct();
-  uint32_t cntfrq = read_cntfrq();
-  return (cntpct * 1000000) / cntfrq;
-}
-
-static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4]) 
+static TEE_Result context_switch_test(uint32_t param_types, TEE_Param params[4]) 
 {
 	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
                                              TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
   if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
   (void)&params;
-  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
-  uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
-  uint8_t signature[ED25519_SIGNATURE_LENGTH];
-  uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
-
-  ClearBufMem(private_key, sizeof(private_key));
-  ClearBufMem(public_key, sizeof(public_key));
-  ClearBufMem(message, sizeof(message));
-
-  Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
-  Lib_RandomBuffer_System_randombytes(message, sizeof(message));
-
-  // uint64_t start_time = get_time_us();
-  Hacl_Ed25519_secret_to_public(public_key, private_key);
-  // uint64_t end_time = get_time_us();
-
-  // printf("Start Time is %" PRIu32 " ms", start_time);
-  // printf("End Time is %" PRIu32 " ms", end_time);
-
-  // hexdump(private_key, sizeof(private_key), " --- Private Key ---");
-  // hexdump(public_key, sizeof(public_key), "--- Public Key ---");
-
-  Hacl_Ed25519_sign(signature, private_key, sizeof(message), message);
-  // hexdump(signature, sizeof(signature), "--- Signature ---");
-
-  bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), 
-                                   (uint8_t *) message, signature);
-  if (valid) {
-    printf("The signature is valid!\n");
-  }
-  else {
-    printf("The signature is NOT valid.\n");
-  }
 
   return TEE_SUCCESS;
 }
@@ -163,5 +115,7 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
 {
 	(void)&sess_ctx;
   (void)&cmd_id;
-	return sign_verify_test(param_types, params);
+  (void)&param_types;
+  (void)&params;
+	return TEE_SUCCESS;
 }
