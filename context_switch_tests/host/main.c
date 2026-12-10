@@ -28,10 +28,7 @@
 #include <err.h>
 #include <stdio.h>
 #include <string.h>
-
-#include <Hacl_Ed25519.h>
-#include <Hacl_HKDF.h>
-#include <Lib_RandomBuffer_System.h>
+#include <sys/time.h>
 
 /* OP-TEE TEE client API (built by optee_client) */
 #include <tee_client_api.h>
@@ -63,11 +60,25 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
+  struct timeval start_time;
+  struct timeval end_time;
+
+  ClearBufMem(&start_time, sizeof(start_time));
+  ClearBufMem(&end_time, sizeof(end_time));
+
+  gettimeofday(&start_time, NULL);
+  printf("Start Time Seconds: %lu \n", start_time.tv_sec);
+  printf("Start Time Microseconds: %lu \n", start_time.tv_usec);
+  
   res = TEEC_InvokeCommand(&sess, TA_RUN_TESTS_VALUE, &op, &err_origin);
 	if (res != TEEC_SUCCESS)
   {
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
   }
+
+  gettimeofday(&end_time, NULL);
+  printf("End Time Seconds: %lu \n", end_time.tv_sec);
+  printf("End Time Microseconds: %lu \n", end_time.tv_usec);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
