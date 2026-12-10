@@ -66,19 +66,21 @@ int main(void)
   ClearBufMem(&start_time, sizeof(start_time));
   ClearBufMem(&end_time, sizeof(end_time));
 
-  gettimeofday(&start_time, NULL);
+  clock_gettime(CLOCK_REALTIME, &start_time);
   printf("Start Time Seconds: %lu \n", start_time.tv_sec);
   printf("Start Time Nanoseconds: %lu \n", start_time.tv_nsec);
-  
+
   res = TEEC_InvokeCommand(&sess, TA_RUN_TESTS_VALUE, &op, &err_origin);
 	if (res != TEEC_SUCCESS)
   {
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
   }
 
-  gettimeofday(&end_time, NULL);
+  clock_gettime(CLOCK_REALTIME, &end_time);
   printf("End Time Seconds: %lu \n", end_time.tv_sec);
   printf("End Time Nanoseconds: %lu \n", end_time.tv_nsec);
+
+  gettimeofday(&end_time, NULL);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
