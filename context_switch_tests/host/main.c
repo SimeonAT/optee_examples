@@ -74,7 +74,7 @@ void context_switch_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_o
   clock_gettime(CLOCK_REALTIME, &end_time);
   uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
 
-  printf("\nNanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
+  printf("Nanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
   return;
 }
 
@@ -100,7 +100,10 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  context_switch_test(&sess, &op, &err_origin);
+  for (int i = 0; i < NUM_TRIALS; i++)
+  {
+    context_switch_test(&sess, &op, &err_origin);
+  }
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
