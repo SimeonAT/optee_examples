@@ -55,6 +55,9 @@ uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
   return elapsed;
 }
 
+/**
+ * https://stackoverflow.com/a/11765441
+ */
 void context_switch_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
 {
   struct timespec start_time;
