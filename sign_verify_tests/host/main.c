@@ -31,7 +31,6 @@
 #include <time.h>
 
 #include <Hacl_Ed25519.h>
-#include <Hacl_HKDF.h>
 #include <Lib_RandomBuffer_System.h>
 
 /* OP-TEE TEE client API (built by optee_client) */
@@ -80,7 +79,7 @@ void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
   clock_gettime(CLOCK_REALTIME, &end_time);
   uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
 
-  printf("Nanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
+  printf("(Signing Test) Nanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
   return;
 }
 
