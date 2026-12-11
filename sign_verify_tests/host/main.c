@@ -28,6 +28,7 @@
 #include <err.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 
 #include <Hacl_Ed25519.h>
 #include <Hacl_HKDF.h>
@@ -40,6 +41,48 @@
 #include <sign_verify_tests.h>
 
 #include <common.h>
+
+/**
+ * We can use unsigned 32 bit integers for nanoseconds, as per the manpage:
+ * https://manpages.debian.org/unstable/manpages-dev/timespec.3type.en.html
+ * 
+ * `tv_nsec` can be casted into any 32 bit integer.
+ */
+uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
+{
+  uint32_t ns_start = SECONDS_TO_NS(start.tv_sec) + start.tv_nsec;
+  uint32_t ns_end = SECONDS_TO_NS(end.tv_sec) + end.tv_nsec;
+  uint32_t elapsed = ns_end - ns_start;
+
+  return elapsed;
+}
+
+/** The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
+ *   has example code on how to use `clock_gettime`, which I used for both functions 
+ * implementing the ED25519 signing and verificationt tests
+ */
+void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
+{
+  struct timespec start_time;
+  struct timespec end_time;
+
+  ClearBufMem(&start_time, sizeof(start_time));
+  ClearBufMem(&end_time, sizeof(end_time));
+
+  clock_gettime(CLOCK_REALTIME, &start_time);
+
+  TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TEST_SIGN, op, err_origin);
+	if (res != TEEC_SUCCESS)
+  {
+    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
+  }
+
+  clock_gettime(CLOCK_REALTIME, &end_time);
+  uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
+
+  printf("Nanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
+  return;
+}
 
 int main(void)
 {
@@ -63,11 +106,7 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  res = TEEC_InvokeCommand(&sess, TA_RUN_TEST_SIGN, &op, &err_origin);
-	if (res != TEEC_SUCCESS)
-  {
-    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
-  }
+  sign_test(&sess, &op, &err_origin);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);

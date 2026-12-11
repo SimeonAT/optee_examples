@@ -15,6 +15,8 @@
 */
 #define SIGN_VERIFY_TEST_MESSAGE_SIZE 32
 
+#define NUM_TRIALS 1000
+
 #define ClearBufMem(buffer, size) memset(buffer, 0, size)
 
 void hexdump(uint8_t *buffer, size_t size, const char* print_string);

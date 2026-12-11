@@ -28,10 +28,7 @@
 #include <tee_internal_api_extensions.h>
 
 #include <Hacl_Ed25519.h>
-#include <Hacl_HKDF.h>
 #include <Lib_RandomBuffer_System.h>
-
-#include <arm_user_sysreg.h>
 
 #include <sign_verify_tests.h>
 #include <common.h>
@@ -81,21 +78,6 @@ void TA_CloseSessionEntryPoint(void __maybe_unused *sess_ctx)
 {
 	(void)&sess_ctx;
   return;
-}
-
-/**
- * This function utilizes the API provided by `arm_user_sysreg.h` to get the
- * elapsed time in microseconds. The code for this function is from:
- * https://github.com/OP-TEE/optee_os/issues/3513
- * 
- * The GitHub issue linekd below was an additional helpful resource as well:
- * https://github.com/OP-TEE/optee_os/issues/6034
- */
-uint64_t get_time_us()
-{
-  uint64_t cntpct = read_cntpct();
-  uint32_t cntfrq = read_cntfrq();
-  return (cntpct * 1000000) / cntfrq;
 }
 
 /**
