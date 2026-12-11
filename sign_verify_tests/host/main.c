@@ -105,7 +105,10 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  sign_test(&sess, &op, &err_origin);
+  for (int i = 0; i < 1000; i++)
+  {
+    sign_test(&sess, &op, &err_origin);
+  }
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
