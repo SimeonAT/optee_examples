@@ -42,7 +42,6 @@
  */
 TEE_Result TA_CreateEntryPoint(void)
 {
-	DMSG("Created TA Entry Point.\n");
 	return TEE_SUCCESS;
 }
 
@@ -52,7 +51,6 @@ TEE_Result TA_CreateEntryPoint(void)
  */
 void TA_DestroyEntryPoint(void)
 {
-	DMSG("Destroyed TA Entry Point.\n");
   return;
 }
 
@@ -62,24 +60,16 @@ void TA_DestroyEntryPoint(void)
  * TA. In this function you will normally do the global initialization for the
  * TA.
  */
-TEE_Result TA_OpenSessionEntryPoint(uint32_t param_types,
-		TEE_Param __maybe_unused params[4],
-		void __maybe_unused **sess_ctx)
+TEE_Result TA_OpenSessionEntryPoint(uint32_t param_types, TEE_Param __maybe_unused params[4],
+		                                void __maybe_unused **sess_ctx)
 {
-	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE,
-						   TEE_PARAM_TYPE_NONE,
-						   TEE_PARAM_TYPE_NONE,
-						   TEE_PARAM_TYPE_NONE);
-
-	DMSG("has been called");
-
-	if (param_types != exp_param_types)
-		return TEE_ERROR_BAD_PARAMETERS;
+	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
+						                                 TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
+	if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
 	/* Unused parameters */
 	(void)&params;
 	(void)&sess_ctx;
-
 	return TEE_SUCCESS;
 }
 
@@ -108,6 +98,35 @@ uint64_t get_time_us()
   return (cntpct * 1000000) / cntfrq;
 }
 
+/**
+ * Randomly generates a public and private key pair and a message, and signs the message.
+ */
+static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
+{
+	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
+                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
+  if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
+
+  (void)&params;
+  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
+  uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
+  uint8_t signature[ED25519_SIGNATURE_LENGTH];
+  uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
+
+  ClearBufMem(private_key, sizeof(private_key));
+  ClearBufMem(public_key, sizeof(public_key));
+  ClearBufMem(message, sizeof(message));
+
+  Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
+  Lib_RandomBuffer_System_randombytes(message, sizeof(message));
+
+  Hacl_Ed25519_secret_to_public(public_key, private_key);
+
+  Hacl_Ed25519_sign(signature, private_key, sizeof(message), message);
+  return TEE_SUCCESS;
+}
+
+
 static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4]) 
 {
 	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
@@ -127,18 +146,9 @@ static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4])
   Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
   Lib_RandomBuffer_System_randombytes(message, sizeof(message));
 
-  // uint64_t start_time = get_time_us();
   Hacl_Ed25519_secret_to_public(public_key, private_key);
-  // uint64_t end_time = get_time_us();
-
-  // printf("Start Time is %" PRIu32 " ms", start_time);
-  // printf("End Time is %" PRIu32 " ms", end_time);
-
-  // hexdump(private_key, sizeof(private_key), " --- Private Key ---");
-  // hexdump(public_key, sizeof(public_key), "--- Public Key ---");
 
   Hacl_Ed25519_sign(signature, private_key, sizeof(message), message);
-  // hexdump(signature, sizeof(signature), "--- Signature ---");
 
   bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), 
                                    (uint8_t *) message, signature);
@@ -162,6 +172,12 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
 			uint32_t param_types, TEE_Param params[4])
 {
 	(void)&sess_ctx;
-  (void)&cmd_id;
-	return sign_verify_test(param_types, params);
+
+  switch (cmd_id)
+  {
+    case TA_RUN_TEST_SIGN:
+      return sign_test(param_types, params);
+    default:
+      return TEE_ERROR_BAD_PARAMETERS; 
+  }
 }
