@@ -151,6 +151,33 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
   return TEE_SUCCESS;
 }
 
+static TEE_Result verify_test(uint32_t param_types, TEE_Param params[4])
+{
+	uint32_t exp_param_types = TEE_PARAM_TYPES(
+    TEE_PARAM_TYPE_MEMREF_INPUT,   // public key
+    TEE_PARAM_TYPE_MEMREF_INPUT,   // message
+    TEE_PARAM_TYPE_MEMREF_INPUT,   // signature
+    TEE_PARAM_TYPE_NONE
+  );
+  if (param_types != exp_param_types) { 
+    return TEE_ERROR_BAD_PARAMETERS;
+  }
+
+  uint8_t *public_key = (uint8_t *) params[0].memref.buffer;
+
+  uint8_t *message = (uint8_t *) params[1].memref.buffer;
+  uint32_t msg_len = params[1].memref.size;
+
+  uint8_t *signature = (uint8_t *) params[2].memref.buffer;
+
+  bool valid = Hacl_Ed25519_verify(public_key, msg_len, message, signature);
+  if (!valid)
+  {
+    return TEE_ERROR_SIGNATURE_INVALID;
+  }
+	return TEE_SUCCESS;
+}
+
 static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4]) 
 {
 	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
