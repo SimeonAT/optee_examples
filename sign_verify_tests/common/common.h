@@ -9,6 +9,8 @@
 
 #define SHA2_256_HASH_LENGTH 256
 
+#define HMAC_SHA_256_KEY_LENGTH 64
+
 /*
  * Payload size is 96 bytes and 64 bytes for signature. If payload is
  * is input to signature, then we want to sign 96 - 64 = 32 bytes.

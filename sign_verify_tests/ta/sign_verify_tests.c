@@ -11,15 +11,20 @@
 #include <tee_internal_api_extensions.h>
 
 #include <Hacl_Ed25519.h>
+#include <Hacl_HMAC.h>
 #include <Lib_RandomBuffer_System.h>
 
 #include <sign_verify_tests.h>
 #include <common.h>
 
 #define PRIVATE_KEY_ID "ED25519_PRIVATE_KEY"
+#define HMAC_KEY_ID "HMAC_SHA256_KEY"
 
 static uint8_t PRIVATE_KEY[ED25519_PRIVATE_KEY_LENGTH];
 static TEE_ObjectHandle PRIVATE_KEY_OBJ;
+
+static uint8_t HMAC_KEY[HMAC_SHA_256_KEY_LENGTH];
+static TEE_ObjectHandle HMAC_KEY_OBJ;
 
 /*
  * Called when the instance of the TA is created. This is the first call in
@@ -104,6 +109,42 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
   return result;
 }
 
+static TEE_Result create_hmac_key(uint32_t param_types, TEE_Param params[4])
+{
+	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
+                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
+  if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
+
+  (void)&params;
+
+  ClearBufMem(HMAC_KEY, ED25519_PRIVATE_KEY_LENGTH);
+  ClearBufMem(&HMAC_KEY_OBJ, sizeof(TEE_ObjectHandle));
+
+  Lib_RandomBuffer_System_randombytes(HMAC_KEY, ED25519_PRIVATE_KEY_LENGTH);
+
+	uint32_t obj_data_flag = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_ACCESS_WRITE |
+                           TEE_DATA_FLAG_ACCESS_WRITE_META | TEE_DATA_FLAG_OVERWRITE;
+
+  TEE_Result result = TEE_CreatePersistentObject(
+    TEE_STORAGE_PRIVATE, HMAC_KEY_ID, sizeof(HMAC_KEY_ID),
+    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, &HMAC_KEY_OBJ
+  );
+	if (result != TEE_SUCCESS)
+  { 
+    EMSG("TEE_CreatePersistentObject failed 0x%08x", result);
+  }
+
+  result = TEE_WriteObjectData(HMAC_KEY_OBJ, (void * ) HMAC_KEY, 
+                               ED25519_PRIVATE_KEY_LENGTH);
+  if (result != TEE_SUCCESS) 
+  { 
+    EMSG("TEE_WriteObjectData failed 0x%08x", result); 
+  }
+
+  TEE_CloseObject(HMAC_KEY_OBJ);
+  return result;
+}
+
 static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
 {
 	uint32_t exp_param_types = TEE_PARAM_TYPES(
@@ -175,6 +216,18 @@ static TEE_Result verify_test(uint32_t param_types, TEE_Param params[4])
 	return TEE_SUCCESS;
 }
 
+/**
+ * Using the same private key generated for the ED25519 experiments, compute the HMAC-SHA256
+ * of a message of arbitrary size consisting of random bytes.
+ * 
+ * Using the same private key is alright, since do you want to take into account how much
+ * time it takes to get the key from secure storage.
+ */
+// static TEE_Result attestation_test(uint32_t param_types, TEE_Param params[4])
+// {
+//   return TEE_SUCCESS;
+// }
+
 /*
  * Called when a TA is invoked. sess_ctx hold that value that was
  * assigned by TA_OpenSessionEntryPoint(). The rest of the paramters
@@ -194,6 +247,8 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
       return sign_test(param_types, params);
     case TA_RUN_TEST_VERIFY:
       return verify_test(param_types, params);
+    case TA_RUN_CREATE_HMAC_KEY:
+      return create_hmac_key(param_types, params);
     default:
       return TEE_ERROR_BAD_PARAMETERS; 
   }

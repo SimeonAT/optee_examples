@@ -184,20 +184,22 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  printf("---------- Begin ED25519 Signing Tests ----------\n");
-  invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
-  for (int i = 0; i < 1000; i++)
-  {
-    sign_test(&sess, &op, &err_origin);
-  }
-  printf("---------- End ED25519 Signing Tests ----------\n");
+  // printf("---------- Begin ED25519 Signing Tests ----------\n");
+  // invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
+  // for (int i = 0; i < 1000; i++)
+  // {
+  //   sign_test(&sess, &op, &err_origin);
+  // }
+  // printf("---------- End ED25519 Signing Tests ----------\n");
 
-  printf("---------- Begin ED25519 Verifying Tests ----------\n");
-  for (int i = 0; i < 1000; i++)
-  {
-    verify_test(&sess, &op, &err_origin);
-  }
-  printf("---------- End ED25519 Verifying Tests ----------\n");
+  // printf("---------- Begin ED25519 Verifying Tests ----------\n");
+  // for (int i = 0; i < 1000; i++)
+  // {
+  //   verify_test(&sess, &op, &err_origin);
+  // }
+  // printf("---------- End ED25519 Verifying Tests ----------\n");
+
+  invoke_command(TA_RUN_CREATE_HMAC_KEY, &sess, &op, &err_origin);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);

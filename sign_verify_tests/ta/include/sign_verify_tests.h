@@ -39,6 +39,8 @@
 #define TA_RUN_CREATE_PRIVATE_KEY 0
 #define TA_RUN_TEST_SIGN 1
 #define TA_RUN_TEST_VERIFY 2
+#define TA_RUN_CREATE_HMAC_KEY 3
+#define TA_RUN_TEST_ATTESTATION 4
 
 void generate(uint8_t *private_key, uint8_t *public_key);
 
