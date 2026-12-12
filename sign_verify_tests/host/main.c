@@ -56,6 +56,17 @@ uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
   return elapsed;
 }
 
+void invoke_command(uint32_t commmand_id, TEEC_Session *sess, TEEC_Operation *op, 
+                    uint32_t *err_origin)
+{
+  TEEC_Result result = TEEC_InvokeCommand(sess, commmand_id, op, err_origin);
+	if (result != TEEC_SUCCESS)
+  {
+    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", result, *err_origin);
+  }
+  return;
+}
+
 /** The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
  *   has example code on how to use `clock_gettime`, which I used for both functions 
  * implementing the ED25519 signing and verificationt tests
@@ -105,11 +116,7 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  res = TEEC_InvokeCommand(&sess, TA_RUN_CREATE_PRIVATE_KEY, &op, &err_origin);
-	if (res != TEEC_SUCCESS)
-  {
-    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
-  }
+  invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
 
   // for (int i = 0; i < 1000; i++)
   // {
