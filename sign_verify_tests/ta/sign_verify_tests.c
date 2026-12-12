@@ -192,6 +192,8 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
       return create_private_key(param_types, params);
     case TA_RUN_TEST_SIGN:
       return sign_test(param_types, params);
+    case TA_RUN_TEST_VERIFY:
+      return verify_test(param_types, params);
     default:
       return TEE_ERROR_BAD_PARAMETERS; 
   }

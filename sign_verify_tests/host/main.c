@@ -115,6 +115,9 @@ void verify_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
   ClearBufMem(&signature, ED25519_SIGNATURE_LENGTH);
   ClearBufMem(&message, SIGN_VERIFY_TEST_MESSAGE_SIZE);
 
+  Hacl_Ed25519_secret_to_public(public_key, private_key);
+  Hacl_Ed25519_sign(signature, private_key, sizeof(message), (uint8_t *) message);
+
   Lib_RandomBuffer_System_randombytes(&private_key, ED25519_PRIVATE_KEY_LENGTH);
 
   op->paramTypes = TEEC_PARAM_TYPES(
@@ -137,7 +140,7 @@ void verify_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
 	if (res != TEEC_SUCCESS)
   {
     if (res == TEE_ERROR_SIGNATURE_INVALID) {
-      err(1, "ED25519 failed with invalid signature");
+      err(1, "ED25519 failed with invalid signature.\n");
     }
     else {
       errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
