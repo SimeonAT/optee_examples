@@ -117,8 +117,13 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
     EMSG("TEE_WriteObjectData failed 0x%08x", result); 
   }
   
-  TEE_CloseObject(PRIVATE_KEY_OBJ);
   return result;
+}
+
+static TEE_Result delete_private_key()
+{
+  TEE_CloseObject(PRIVATE_KEY_OBJ);
+  return;
 }
 
 /**
@@ -136,7 +141,7 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
 
   uint8_t signature[ED25519_SIGNATURE_LENGTH];
   uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
-  size_t bytes_read = 0;
+  uint32_t bytes_read = 0;
 
   TEE_Result result = TEE_ReadObjectData(PRIVATE_KEY_OBJ, (void *) private_key, 
                                          ED25519_PRIVATE_KEY_LENGTH, &bytes_read);
@@ -205,6 +210,8 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
   {
     case TA_RUN_CREATE_PRIVATE_KEY:
       return create_private_key(param_types, params);
+    case TA_RUN_DELETE_PRIVATE_KEY:
+      return delete_private_key();
     case TA_RUN_TEST_SIGN:
       return sign_test(param_types, params);
     default:

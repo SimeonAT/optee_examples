@@ -73,6 +73,15 @@ void invoke_command(uint32_t commmand_id, TEEC_Session *sess, TEEC_Operation *op
  */
 void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
 {
+  op->paramTypes = TEEC_PARAM_TYPES(
+    TEEC_MEMREF_TEMP_INPUT,           // message to sign
+    TEEC_NONE, TEEC_NONE, TEEC_NONE
+  );
+
+  Lib_RandomBuffer_System_randombytes(op->params[1].tmpref.buffer, 
+                                      SIGN_VERIFY_TEST_MESSAGE_SIZE);
+  op->params[1].tmpref.size = SIGN_VERIFY_TEST_MESSAGE_SIZE;
+
   struct timespec start_time;
   struct timespec end_time;
 
