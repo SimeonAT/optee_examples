@@ -1,6 +1,15 @@
-/** The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
- *  has example code on how to use `clock_gettime`, which I used for the tests/experiments
- *  source code throughout this file.
+/** 
+ * Code written by UCI authors, adapted from the official OP-TEE
+ * optee_examples (secure_storage and hello_world), https://github.com/linaro-swg/optee_examples
+ * and the GlobalPlatform TEE Internal Core API Specification v1.4.
+ *
+ * Debugging assistance and conceptual guidance (secure storage design,
+ * persistent object handling, TEE/CA parameter mismatches) provided by
+ * Claude (Anthropic), December 2026. Claude did not author this code.
+ * 
+ * Additionally, the following Stack Overflow answer: https://stackoverflow.com/a/11765441,
+ * has example code on how to use `clock_gettime`, which I used for the tests/experiments
+ * source code throughout this file.
  */
 #include <time.h>
 #include <err.h>
@@ -36,6 +45,7 @@ uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
 void invoke_command(uint32_t commmand_id, TEEC_Session *sess, TEEC_Operation *op, 
                     uint32_t *err_origin)
 {
+  ClearBufMem(op, sizeof(TEEC_Operation));
   TEEC_Result result = TEEC_InvokeCommand(sess, commmand_id, op, err_origin);
 	if (result != TEEC_SUCCESS)
   {

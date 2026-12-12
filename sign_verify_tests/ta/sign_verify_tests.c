@@ -1,5 +1,5 @@
 /*
- * Code written by Simeon (UCI), adapted from the official OP-TEE
+ * Code written by UCI authors, adapted from the official OP-TEE
  * optee_examples (secure_storage and hello_world), https://github.com/linaro-swg/optee_examples
  * and the GlobalPlatform TEE Internal Core API Specification v1.4.
  *
