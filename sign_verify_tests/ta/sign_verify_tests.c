@@ -123,6 +123,9 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
 
 static TEE_Result delete_private_key(uint32_t param_types, TEE_Param params[4])
 {
+  (void)&param_types;
+  (void)&params;
+  TEE_CloseObject(private_key_obj);
   return TEE_SUCCESS;
 }
 
@@ -204,6 +207,8 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
   {
     case TA_RUN_CREATE_PRIVATE_KEY:
       return create_private_key(param_types, params);
+    case TA_RUN_DELETE_PRIVATE_KEY:
+      return delete_private_key(param_types, params);
     case TA_RUN_TEST_SIGN:
       return sign_test(param_types, params);
     default:
