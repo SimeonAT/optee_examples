@@ -258,8 +258,8 @@ static TEE_Result attestation_test(uint32_t param_types, TEE_Param params[4])
     return result;
 	}
 
-  uint8_t *message = (uint8_t *) params[1].memref.buffer;
-  uint32_t msg_len = params[1].memref.size;
+  uint8_t *message = (uint8_t *) params[0].memref.buffer;
+  uint32_t msg_len = params[0].memref.size;
 
   Hacl_HMAC_compute_sha2_256(hash, hmac_key, HMAC_SHA_256_KEY_LENGTH,
                              message, msg_len);

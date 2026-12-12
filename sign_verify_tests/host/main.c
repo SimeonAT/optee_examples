@@ -88,9 +88,9 @@ void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
     TEEC_NONE, TEEC_NONE, TEEC_NONE
   );
 
-  Lib_RandomBuffer_System_randombytes(op->params[1].tmpref.buffer, 
+  Lib_RandomBuffer_System_randombytes(op->params[0].tmpref.buffer, 
                                       SIGN_VERIFY_TEST_MESSAGE_SIZE);
-  op->params[1].tmpref.size = SIGN_VERIFY_TEST_MESSAGE_SIZE;
+  op->params[0].tmpref.size = SIGN_VERIFY_TEST_MESSAGE_SIZE;
 
   struct timespec start_time;
   struct timespec end_time;
