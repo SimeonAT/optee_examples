@@ -51,6 +51,7 @@ void invoke_command(uint32_t commmand_id, TEEC_Session *sess, TEEC_Operation *op
 void attestation_test(size_t msg_len, TEEC_Session *sess, 
                       TEEC_Operation *op, uint32_t *err_origin)
 {
+  ClearBufMem(op, sizeof(TEEC_Operation));
   op->paramTypes = TEEC_PARAM_TYPES(
     TEEC_MEMREF_TEMP_INPUT,           // message to hash
     TEEC_NONE, TEEC_NONE, TEEC_NONE
@@ -86,6 +87,7 @@ void attestation_test(size_t msg_len, TEEC_Session *sess,
 
 void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
 {
+  ClearBufMem(op, sizeof(TEEC_Operation));
   op->paramTypes = TEEC_PARAM_TYPES(
     TEEC_MEMREF_TEMP_INPUT,           // message to sign
     TEEC_NONE, TEEC_NONE, TEEC_NONE
@@ -135,6 +137,7 @@ void verify_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
 
   Lib_RandomBuffer_System_randombytes(&private_key, ED25519_PRIVATE_KEY_LENGTH);
 
+  ClearBufMem(op, sizeof(TEEC_Operation));
   op->paramTypes = TEEC_PARAM_TYPES(
     TEEC_MEMREF_TEMP_INPUT,   // public key
     TEEC_MEMREF_TEMP_INPUT,   // message
@@ -199,20 +202,20 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  // printf("---------- Begin ED25519 Signing Tests ----------\n");
-  // invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
-  // for (int i = 0; i < 1000; i++)
-  // {
-  //   sign_test(&sess, &op, &err_origin);
-  // }
-  // printf("---------- End ED25519 Signing Tests ----------\n");
+  printf("---------- Begin ED25519 Signing Tests ----------\n");
+  invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
+  for (int i = 0; i < 1000; i++)
+  {
+    sign_test(&sess, &op, &err_origin);
+  }
+  printf("---------- End ED25519 Signing Tests ----------\n");
 
-  // printf("---------- Begin ED25519 Verifying Tests ----------\n");
-  // for (int i = 0; i < 1000; i++)
-  // {
-  //   verify_test(&sess, &op, &err_origin);
-  // }
-  // printf("---------- End ED25519 Verifying Tests ----------\n");
+  printf("---------- Begin ED25519 Verifying Tests ----------\n");
+  for (int i = 0; i < 1000; i++)
+  {
+    verify_test(&sess, &op, &err_origin);
+  }
+  printf("---------- End ED25519 Verifying Tests ----------\n");
 
   printf("---------- Begin HMAC-SHA256 Attestation Tests ----------\n");
   invoke_command(TA_RUN_CREATE_HMAC_KEY, &sess, &op, &err_origin);
