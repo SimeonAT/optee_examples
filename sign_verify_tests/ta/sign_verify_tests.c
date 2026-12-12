@@ -178,41 +178,6 @@ static TEE_Result verify_test(uint32_t param_types, TEE_Param params[4])
 	return TEE_SUCCESS;
 }
 
-static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4]) 
-{
-	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
-                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
-  if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
-
-  (void)&params;
-  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
-  uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
-  uint8_t signature[ED25519_SIGNATURE_LENGTH];
-  uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
-
-  ClearBufMem(private_key, sizeof(private_key));
-  ClearBufMem(public_key, sizeof(public_key));
-  ClearBufMem(message, sizeof(message));
-
-  Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
-  Lib_RandomBuffer_System_randombytes(message, sizeof(message));
-
-  Hacl_Ed25519_secret_to_public(public_key, private_key);
-
-  Hacl_Ed25519_sign(signature, private_key, sizeof(message), message);
-
-  bool valid = Hacl_Ed25519_verify(public_key, sizeof(message), 
-                                   (uint8_t *) message, signature);
-  if (valid) {
-    printf("The signature is valid!\n");
-  }
-  else {
-    printf("The signature is NOT valid.\n");
-  }
-
-  return TEE_SUCCESS;
-}
-
 /*
  * Called when a TA is invoked. sess_ctx hold that value that was
  * assigned by TA_OpenSessionEntryPoint(). The rest of the paramters
