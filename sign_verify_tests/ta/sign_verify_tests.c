@@ -36,6 +36,7 @@
 #define PRIVATE_KEY_ID "ED25519_PRIVATE_KEY"
 
 static uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
+static TEE_ObjectHandle private_key_obj;
 
 /*
  * Called when the instance of the TA is created. This is the first call in
@@ -91,6 +92,8 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
   if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
   ClearBufMem(private_key, ED25519_PRIVATE_KEY_LENGTH);
+  ClearbufMem(private_key_obj, sizeof(TEE_ObjectHandle));
+
   Lib_RandomBuffer_System_randombytes(private_key, ED25519_PRIVATE_KEY_LENGTH);
 
 	uint32_t obj_data_flag = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_ACCESS_WRITE |
@@ -98,16 +101,21 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
 
   TEE_Result result = TEE_CreatePersistentObject(
     TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(private_key),
-    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, private_key
+    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, private_key_obj
   );
-	if (result != TEE_SUCCESS)
-  {
-		EMSG("TEE_CreatePersistentObject failed 0x%08x", result);
-		TEE_Free(private_key);
-	}
+	if (result != TEE_SUCCESS) 
+  { 
+    EMSG("TEE_CreatePersistentObject failed 0x%08x", result);
+  }
 
+  result = TEE_WriteObjectData(private_key_obj, (void * ) private_key, 
+                               ED25519_PRIVATE_KEY_LENGTH);
+  if (result != TEE_SUCCESS) 
+  { 
+    EMSG("TEE_WriteObjectData failed 0x%08x", result); 
+  }
   
-
+  TEE_CloseObject(private_key_obj);
   return result;
 }
 
