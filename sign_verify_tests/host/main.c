@@ -79,7 +79,7 @@ void attestation_test(size_t msg_len, TEEC_Session *sess,
   ClearBufMem(&start_time, sizeof(start_time));
   ClearBufMem(&end_time, sizeof(end_time));
 
-  clock_gettime(CLOCK_REALTIME, &start_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &start_time);
 
   TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TEST_ATTESTATION, op, err_origin);
 	if (res != TEEC_SUCCESS)
@@ -87,7 +87,7 @@ void attestation_test(size_t msg_len, TEEC_Session *sess,
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
   }
 
-  clock_gettime(CLOCK_REALTIME, &end_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &end_time);
   uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
 
   printf("(Attestation Test, Message: %zu bytes) Nanoseconds Elapsed: %" PRIu32 "\n",
@@ -115,7 +115,7 @@ void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
   ClearBufMem(&start_time, sizeof(start_time));
   ClearBufMem(&end_time, sizeof(end_time));
 
-  clock_gettime(CLOCK_REALTIME, &start_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &start_time);
 
   TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TEST_SIGN, op, err_origin);
 	if (res != TEEC_SUCCESS)
@@ -123,7 +123,7 @@ void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
   }
 
-  clock_gettime(CLOCK_REALTIME, &end_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &end_time);
   uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
 
   printf("(Signing Test) Nanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
@@ -170,7 +170,7 @@ void verify_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
   ClearBufMem(&start_time, sizeof(start_time));
   ClearBufMem(&end_time, sizeof(end_time));
 
-  clock_gettime(CLOCK_REALTIME, &start_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &start_time);
 
   TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TEST_VERIFY, op, err_origin);
 	if (res != TEEC_SUCCESS)
@@ -183,7 +183,7 @@ void verify_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
     }
   }
 
-  clock_gettime(CLOCK_REALTIME, &end_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &end_time);
   uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
 
   printf("(Verification Test) Nanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);
