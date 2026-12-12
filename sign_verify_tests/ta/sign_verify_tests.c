@@ -116,7 +116,7 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
                                              TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
   if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
-  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
+  uint8_t *private_key = TEE_Malloc(ED25519_PRIVATE_KEY_LENGTH, NULL);
   ClearBufMem(private_key, sizeof(private_key));
   Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
 
@@ -128,6 +128,11 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
     obj_data_flag, TEE_HANDLE_NULL, NULL, 0, private_key
   );
 
+	if (result != TEE_SUCCESS)
+  {
+		EMSG("TEE_CreatePersistentObject failed 0x%08x", result);
+		TEE_Free(private_key);
+	}
   return result;
 }
 
