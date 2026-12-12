@@ -202,6 +202,8 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
 
   switch (cmd_id)
   {
+    case TA_RUN_CREATE_PRIVATE_KEY:
+      return create_private_key(param_types, params);
     case TA_RUN_TEST_SIGN:
       return sign_test(param_types, params);
     default:
