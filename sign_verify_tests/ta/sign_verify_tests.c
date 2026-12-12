@@ -37,8 +37,6 @@
 
 static uint8_t PRIVATE_KEY[ED25519_PRIVATE_KEY_LENGTH];
 static TEE_ObjectHandle PRIVATE_KEY_OBJ;
-static uint32_t OBJECT_DATA_FLAGS = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_ACCESS_WRITE |
-                                    TEE_DATA_FLAG_ACCESS_WRITE_META | TEE_DATA_FLAG_OVERWRITE;
 
 /*
  * Called when the instance of the TA is created. This is the first call in
@@ -100,9 +98,12 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
 
   Lib_RandomBuffer_System_randombytes(PRIVATE_KEY, ED25519_PRIVATE_KEY_LENGTH);
 
+	uint32_t obj_data_flag = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_ACCESS_WRITE |
+                           TEE_DATA_FLAG_ACCESS_WRITE_META | TEE_DATA_FLAG_OVERWRITE;
+
   TEE_Result result = TEE_CreatePersistentObject(
     TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(PRIVATE_KEY_ID),
-    OBJECT_DATA_FLAGS, TEE_HANDLE_NULL, NULL, 0, &PRIVATE_KEY_OBJ
+    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, &PRIVATE_KEY_OBJ
   );
 	if (result != TEE_SUCCESS)
   { 
@@ -133,21 +134,24 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
   );
   if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
+  uint32_t object_data_flags = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_SHARE_READ;
+
   TEE_Result result = TEE_OpenPersistentObject(
-    TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(PRIVATE_KEY_ID), 
-    OBJECT_DATA_FLAGS, PRIVATE_KEY_OBJ
+    TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(PRIVATE_KEY_ID),
+    object_data_flags, PRIVATE_KEY_OBJ
   );
 	if (result != TEE_SUCCESS)
-  { 
-    EMSG("TEE_OpenPersistentObject failed 0x%08x", result);
-  }
+  {
+		EMSG("Failed to open persistent object, res=0x%08x", result);
+		return result;
+	}
 
   uint8_t signature[ED25519_SIGNATURE_LENGTH];
   uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
   uint32_t bytes_read = 0;
 
   result = TEE_ReadObjectData(PRIVATE_KEY_OBJ, (void *) private_key, 
-                                         ED25519_PRIVATE_KEY_LENGTH, &bytes_read);
+                              ED25519_PRIVATE_KEY_LENGTH, &bytes_read);
 
 	if (result != TEE_SUCCESS || bytes_read != ED25519_PRIVATE_KEY_LENGTH) 
   {
@@ -160,7 +164,6 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
   uint32_t msg_len = params[1].memref.size;
 
   Hacl_Ed25519_sign(signature, private_key, msg_len, message);
-
   TEE_CloseObject(PRIVATE_KEY_OBJ);
   return TEE_SUCCESS;
 }
