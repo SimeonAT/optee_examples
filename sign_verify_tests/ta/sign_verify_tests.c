@@ -126,26 +126,32 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
  */
 static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
 {
-	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
-                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
+	uint32_t exp_param_types = TEE_PARAM_TYPES(
+    TEE_PARAM_TYPE_MEMREF_INPUT,  // message to sign
+    TEE_PARAM_TYPE_NONE, 
+    TEE_PARAM_TYPE_NONE, 
+    TEE_PARAM_TYPE_NONE
+  );
   if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
 
-  (void)&params;
-  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
-  uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
   uint8_t signature[ED25519_SIGNATURE_LENGTH];
-  uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
+  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
+  size_t bytes_read = 0;
 
-  ClearBufMem(private_key, sizeof(private_key));
-  ClearBufMem(public_key, sizeof(public_key));
-  ClearBufMem(message, sizeof(message));
+  TEE_Result result = TEE_ReadObjectData(PRIVATE_KEY_OBJ, (void *) private_key, 
+                                         ED25519_PRIVATE_KEY_LENGTH, &bytes_read);
 
-  Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
-  Lib_RandomBuffer_System_randombytes(message, sizeof(message));
+	if (result != TEE_SUCCESS || bytes_read != ED25519_PRIVATE_KEY_LENGTH) 
+  {
+		EMSG("TEE_ReadObjectData failed 0x%08x, read %" PRIu32 " over %u",
+				 result, bytes_read, ED25519_PRIVATE_KEY_LENGTH);
+    return result;
+	}
 
-  Hacl_Ed25519_secret_to_public(public_key, private_key);
+  uint8_t *message = (uint8_t *) params[1].memref.buffer;
+  uint32_t msg_len = params[1].memref.size;
 
-  Hacl_Ed25519_sign(signature, private_key, sizeof(message), message);
+  Hacl_Ed25519_sign(signature, private_key, msg_len, message);
   return TEE_SUCCESS;
 }
 

@@ -117,6 +117,7 @@ int main(void)
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
   invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
+  sign_test(&sess, &op, &err_origin);
 
   // for (int i = 0; i < 1000; i++)
   // {
