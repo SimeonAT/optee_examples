@@ -186,7 +186,7 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
 
   Hacl_Ed25519_sign(signature, private_key, msg_len, message);
   TEE_CloseObject(PRIVATE_KEY_OBJ);
-  return TEE_SUCCESS;
+  return result;
 }
 
 static TEE_Result verify_test(uint32_t param_types, TEE_Param params[4])
@@ -217,16 +217,55 @@ static TEE_Result verify_test(uint32_t param_types, TEE_Param params[4])
 }
 
 /**
- * Using the same private key generated for the ED25519 experiments, compute the HMAC-SHA256
- * of a message of arbitrary size consisting of random bytes.
+ * Compute the HMAC-SHA256 of a message of arbitrary size consisting of random bytes.
  * 
  * Using the same private key is alright, since do you want to take into account how much
  * time it takes to get the key from secure storage.
  */
-// static TEE_Result attestation_test(uint32_t param_types, TEE_Param params[4])
-// {
-//   return TEE_SUCCESS;
-// }
+static TEE_Result attestation_test(uint32_t param_types, TEE_Param params[4])
+{
+	uint32_t exp_param_types = TEE_PARAM_TYPES(
+    TEE_PARAM_TYPE_MEMREF_INPUT,  // message to hash
+    TEE_PARAM_TYPE_NONE, 
+    TEE_PARAM_TYPE_NONE, 
+    TEE_PARAM_TYPE_NONE
+  );
+  if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
+
+  uint32_t object_data_flags = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_SHARE_READ;
+
+  TEE_Result result = TEE_OpenPersistentObject(
+    TEE_STORAGE_PRIVATE, HMAC_KEY_ID, sizeof(HMAC_KEY_ID),
+    object_data_flags, &HMAC_KEY_OBJ
+  );
+	if (result != TEE_SUCCESS)
+  {
+		EMSG("Failed to open persistent object, res=0x%08x", result);
+		return result;
+	}
+
+  uint8_t hash[SHA2_256_HASH_LENGTH];
+  uint8_t hmac_key[HMAC_SHA_256_KEY_LENGTH];
+  uint32_t bytes_read = 0;
+
+  result = TEE_ReadObjectData(HMAC_KEY_OBJ, (void *) hmac_key, 
+                              HMAC_SHA_256_KEY_LENGTH, &bytes_read);
+
+	if (result != TEE_SUCCESS || bytes_read != HMAC_SHA_256_KEY_LENGTH) 
+  {
+		EMSG("TEE_ReadObjectData failed 0x%08x, read %" PRIu32 " over %u",
+				 result, bytes_read, HMAC_SHA_256_KEY_LENGTH);
+    return result;
+	}
+
+  uint8_t *message = (uint8_t *) params[1].memref.buffer;
+  uint32_t msg_len = params[1].memref.size;
+
+  Hacl_HMAC_compute_sha2_256(hash, hmac_key, HMAC_SHA_256_KEY_LENGTH,
+                             message, msg_len);
+  TEE_CloseObject(HMAC_KEY_OBJ);
+  return result;
+}
 
 /*
  * Called when a TA is invoked. sess_ctx hold that value that was
