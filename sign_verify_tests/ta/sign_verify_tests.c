@@ -82,6 +82,32 @@ void TA_CloseSessionEntryPoint(void __maybe_unused *sess_ctx)
   return;
 }
 
+static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
+{
+	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
+                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
+  if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
+
+  uint8_t *private_key = TEE_Malloc(ED25519_PRIVATE_KEY_LENGTH, NULL);
+  ClearBufMem(private_key, sizeof(private_key));
+  Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
+
+	uint32_t obj_data_flag = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_ACCESS_WRITE |
+                           TEE_DATA_FLAG_ACCESS_WRITE_META | TEE_DATA_FLAG_OVERWRITE;
+
+  TEE_Result result = TEE_CreatePersistentObject(
+    TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(private_key),
+    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, private_key
+  );
+
+	if (result != TEE_SUCCESS)
+  {
+		EMSG("TEE_CreatePersistentObject failed 0x%08x", result);
+		TEE_Free(private_key);
+	}
+  return result;
+}
+
 /**
  * Randomly generates a public and private key pair and a message, and signs the message.
  */
@@ -108,32 +134,6 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
 
   Hacl_Ed25519_sign(signature, private_key, sizeof(message), message);
   return TEE_SUCCESS;
-}
-
-static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
-{
-	uint32_t exp_param_types = TEE_PARAM_TYPES(TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE,
-                                             TEE_PARAM_TYPE_NONE, TEE_PARAM_TYPE_NONE);
-  if (param_types != exp_param_types) { return TEE_ERROR_BAD_PARAMETERS; }
-
-  uint8_t *private_key = TEE_Malloc(ED25519_PRIVATE_KEY_LENGTH, NULL);
-  ClearBufMem(private_key, sizeof(private_key));
-  Lib_RandomBuffer_System_randombytes(private_key, sizeof(private_key));
-
-	uint32_t obj_data_flag = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_ACCESS_WRITE |
-                           TEE_DATA_FLAG_ACCESS_WRITE_META | TEE_DATA_FLAG_OVERWRITE;
-
-  TEE_Result result = TEE_CreatePersistentObject(
-    TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(private_key),
-    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, private_key
-  );
-
-	if (result != TEE_SUCCESS)
-  {
-		EMSG("TEE_CreatePersistentObject failed 0x%08x", result);
-		TEE_Free(private_key);
-	}
-  return result;
 }
 
 static TEE_Result sign_verify_test(uint32_t param_types, TEE_Param params[4]) 
