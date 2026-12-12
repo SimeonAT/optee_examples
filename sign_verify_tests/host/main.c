@@ -59,7 +59,7 @@ void attestation_test(size_t msg_len, TEEC_Session *sess,
   uint8_t message[msg_len];
   Lib_RandomBuffer_System_randombytes(message, msg_len);
 
-  op->params[0].tmpref.buffer = message;
+  op->params[0].tmpref.buffer = (void *) message;
   op->params[0].tmpref.size = msg_len;
 
   struct timespec start_time;
@@ -91,8 +91,10 @@ void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
     TEEC_NONE, TEEC_NONE, TEEC_NONE
   );
 
-  Lib_RandomBuffer_System_randombytes(op->params[0].tmpref.buffer, 
-                                      SIGN_VERIFY_TEST_MESSAGE_SIZE);
+  uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
+  Lib_RandomBuffer_System_randombytes(message, SIGN_VERIFY_TEST_MESSAGE_SIZE);
+
+  op->params[0].tmpref.buffer = (void *) message;
   op->params[0].tmpref.size = SIGN_VERIFY_TEST_MESSAGE_SIZE;
 
   struct timespec start_time;
