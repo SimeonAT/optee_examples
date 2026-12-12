@@ -5,7 +5,7 @@
  *
  * Debugging assistance and conceptual guidance (secure storage design,
  * persistent object handling, TEE/CA parameter mismatches) provided by
- * Claude (Anthropic), December 2026. Claude did not author this code.
+ * Claude (Anthropic), December 2026.
  * 
  * Additionally, the following Stack Overflow answer: https://stackoverflow.com/a/11765441,
  * has example code on how to use `clock_gettime`, which I used for the tests/experiments
@@ -212,25 +212,30 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  // printf("---------- Begin ED25519 Signing Tests ----------\n");
   invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
-  // for (int i = 0; i < 1000; i++)
-  // {
-  //   sign_test(&sess, &op, &err_origin);
-  // }
-  // printf("---------- End ED25519 Signing Tests ----------\n");
+  invoke_command(TA_RUN_CREATE_HMAC_KEY, &sess, &op, &err_origin);
 
-  // printf("---------- Begin ED25519 Verifying Tests ----------\n");
-  // for (int i = 0; i < 1000; i++)
-  // {
-  //   verify_test(&sess, &op, &err_origin);
-  // }
-  // printf("---------- End ED25519 Verifying Tests ----------\n");
-  verify_test(&sess, &op, &err_origin);
+  printf("---------- Begin ED25519 Signing Tests ----------\n");
+  for (int i = 0; i < NUM_TRIALS; i++)
+  {
+    sign_test(&sess, &op, &err_origin);
+  }
+  printf("---------- End ED25519 Signing Tests ----------\n");
+
+  printf("---------- Begin ED25519 Verifying Tests ----------\n");
+  for (int i = 0; i < NUM_TRIALS; i++)
+  {
+    verify_test(&sess, &op, &err_origin);
+  }
+  printf("---------- End ED25519 Verifying Tests ----------\n");
 
   printf("---------- Begin HMAC-SHA256 Attestation Tests ----------\n");
-  invoke_command(TA_RUN_CREATE_HMAC_KEY, &sess, &op, &err_origin);
-  attestation_test(64, &sess, &op, &err_origin);
+
+  for (int i = 0; i < NUM_TRIALS; i++)
+  {
+    attestation_test(64, &sess, &op, &err_origin);
+  }
+
   printf("---------- End HMAC-SHA256 Attestation Tests ----------\n");
 
 	TEEC_CloseSession(&sess);

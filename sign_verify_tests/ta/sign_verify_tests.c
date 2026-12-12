@@ -5,7 +5,7 @@
  *
  * Debugging assistance and conceptual guidance (secure storage design,
  * persistent object handling, TEE/CA parameter mismatches) provided by
- * Claude (Anthropic), December 2026. Claude did not author this code.
+ * Claude (Anthropic), December 2026.
  */
 #include <tee_internal_api.h>
 #include <tee_internal_api_extensions.h>
