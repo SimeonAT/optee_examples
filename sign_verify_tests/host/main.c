@@ -25,10 +25,14 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+/** Additionally: The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
+ *  has example code on how to use `clock_gettime`, which I used for the tests/experiments
+ *  source code throughout this file.
+ */
+#include <time.h>
 #include <err.h>
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
 
 #include <Hacl_Ed25519.h>
 #include <Lib_RandomBuffer_System.h>
@@ -67,10 +71,6 @@ void invoke_command(uint32_t commmand_id, TEEC_Session *sess, TEEC_Operation *op
   return;
 }
 
-/** The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
- *   has example code on how to use `clock_gettime`, which I used for both functions 
- * implementing the ED25519 signing and verificationt tests
- */
 void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
 {
   op->paramTypes = TEEC_PARAM_TYPES(
