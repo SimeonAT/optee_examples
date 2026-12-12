@@ -1,31 +1,4 @@
-/*
- * Copyright (c) 2016, Linaro Limited
- * All rights reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice,
- * this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- * this list of conditions and the following disclaimer in the documentation
- * and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
- * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
- * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
- * POSSIBILITY OF SUCH DAMAGE.
- */
-
-/** Additionally: The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
+/** The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
  *  has example code on how to use `clock_gettime`, which I used for the tests/experiments
  *  source code throughout this file.
  */
@@ -68,6 +41,43 @@ void invoke_command(uint32_t commmand_id, TEEC_Session *sess, TEEC_Operation *op
   {
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", result, *err_origin);
   }
+  return;
+}
+
+/**
+ * Resource Utilized on how to properly print out `size_t` in `printf()`:
+ * https://stackoverflow.com/a/2524675
+ */
+void attestation_test(size_t msg_len, TEEC_Session *sess, 
+                      TEEC_Operation *op, uint32_t *err_origin)
+{
+  op->paramTypes = TEEC_PARAM_TYPES(
+    TEEC_MEMREF_TEMP_INPUT,           // message to hash
+    TEEC_NONE, TEEC_NONE, TEEC_NONE
+  );
+
+  Lib_RandomBuffer_System_randombytes(op->params[0].tmpref.buffer, msg_len);
+  op->params[0].tmpref.size = msg_len;
+
+  struct timespec start_time;
+  struct timespec end_time;
+
+  ClearBufMem(&start_time, sizeof(start_time));
+  ClearBufMem(&end_time, sizeof(end_time));
+
+  clock_gettime(CLOCK_REALTIME, &start_time);
+
+  TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TEST_ATTESTATION, op, err_origin);
+	if (res != TEEC_SUCCESS)
+  {
+    errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
+  }
+
+  clock_gettime(CLOCK_REALTIME, &end_time);
+  uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
+
+  printf("(Attestation Test, Message: %zu bytes) Nanoseconds Elapsed: %" PRIu32 "\n",
+         msg_len, elapsed_ns);
   return;
 }
 
@@ -199,7 +209,10 @@ int main(void)
   // }
   // printf("---------- End ED25519 Verifying Tests ----------\n");
 
+  printf("---------- Begin HMAC-SHA256 Attestation Tests ----------\n");
   invoke_command(TA_RUN_CREATE_HMAC_KEY, &sess, &op, &err_origin);
+  attestation_test(64, &sess, &op, &err_origin);
+  printf("---------- End HMAC-SHA256 Attestation Tests ----------\n");
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);

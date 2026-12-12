@@ -288,6 +288,8 @@ TEE_Result TA_InvokeCommandEntryPoint(void __maybe_unused *sess_ctx,
       return verify_test(param_types, params);
     case TA_RUN_CREATE_HMAC_KEY:
       return create_hmac_key(param_types, params);
+    case TA_RUN_TEST_ATTESTATION:
+      return attestation_test(param_types, params);
     default:
       return TEE_ERROR_BAD_PARAMETERS; 
   }
