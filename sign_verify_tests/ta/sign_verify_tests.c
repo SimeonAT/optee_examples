@@ -94,7 +94,7 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
   (void)&params;
 
   ClearBufMem(PRIVATE_KEY, ED25519_PRIVATE_KEY_LENGTH);
-  ClearBufMem(private_key_obj, sizeof(TEE_ObjectHandle));
+  ClearBufMem(&private_key_obj, sizeof(TEE_ObjectHandle));
 
   Lib_RandomBuffer_System_randombytes(PRIVATE_KEY, ED25519_PRIVATE_KEY_LENGTH);
 
@@ -102,10 +102,10 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
                            TEE_DATA_FLAG_ACCESS_WRITE_META | TEE_DATA_FLAG_OVERWRITE;
 
   TEE_Result result = TEE_CreatePersistentObject(
-    TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, ED25519_PRIVATE_KEY_LENGTH,
-    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, private_key_obj
+    TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(PRIVATE_KEY_ID),
+    obj_data_flag, TEE_HANDLE_NULL, NULL, 0, &private_key_obj
   );
-	if (result != TEE_SUCCESS) 
+	if (result != TEE_SUCCESS)
   { 
     EMSG("TEE_CreatePersistentObject failed 0x%08x", result);
   }

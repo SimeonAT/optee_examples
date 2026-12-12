@@ -105,7 +105,7 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  res = TEEC_InvokeCommand(&sess, TA_RUN_CREATE_PRIVATE_KEY, &op, err_origin);
+  res = TEEC_InvokeCommand(&sess, TA_RUN_CREATE_PRIVATE_KEY, &op, &err_origin);
 	if (res != TEEC_SUCCESS)
   {
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, err_origin);
