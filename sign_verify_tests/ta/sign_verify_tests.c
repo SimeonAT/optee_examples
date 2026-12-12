@@ -138,7 +138,7 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
 
   TEE_Result result = TEE_OpenPersistentObject(
     TEE_STORAGE_PRIVATE, PRIVATE_KEY_ID, sizeof(PRIVATE_KEY_ID),
-    object_data_flags, PRIVATE_KEY_OBJ
+    object_data_flags, &PRIVATE_KEY_OBJ
   );
 	if (result != TEE_SUCCESS)
   {
