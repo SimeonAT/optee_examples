@@ -36,8 +36,10 @@
 		{ 0xaf, 0x25, 0x46, 0x78, 0x29, 0x18, 0x7d, 0x92} }
 
 /* The function IDs implemented in this TA */
-#define TA_RUN_TEST_SIGN 0
-#define TA_RUN_TEST_VERIFY 1
+#define TA_RUN_CREATE_PRIVATE_KEY 0
+#define TA_RUN_DELETE_PRIVATE_KEY 1
+#define TA_RUN_TEST_SIGN 3
+#define TA_RUN_TEST_VERIFY 4
 
 void generate(uint8_t *private_key, uint8_t *public_key);
 
