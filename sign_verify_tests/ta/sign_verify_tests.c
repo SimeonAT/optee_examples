@@ -117,10 +117,10 @@ static TEE_Result create_hmac_key(uint32_t param_types, TEE_Param params[4])
 
   (void)&params;
 
-  ClearBufMem(HMAC_KEY, ED25519_PRIVATE_KEY_LENGTH);
+  ClearBufMem(HMAC_KEY, HMAC_SHA_256_KEY_LENGTH);
   ClearBufMem(&HMAC_KEY_OBJ, sizeof(TEE_ObjectHandle));
 
-  Lib_RandomBuffer_System_randombytes(HMAC_KEY, ED25519_PRIVATE_KEY_LENGTH);
+  Lib_RandomBuffer_System_randombytes(HMAC_KEY, HMAC_SHA_256_KEY_LENGTH);
 
 	uint32_t obj_data_flag = TEE_DATA_FLAG_ACCESS_READ | TEE_DATA_FLAG_ACCESS_WRITE |
                            TEE_DATA_FLAG_ACCESS_WRITE_META | TEE_DATA_FLAG_OVERWRITE;
@@ -135,7 +135,7 @@ static TEE_Result create_hmac_key(uint32_t param_types, TEE_Param params[4])
   }
 
   result = TEE_WriteObjectData(HMAC_KEY_OBJ, (void * ) HMAC_KEY, 
-                               ED25519_PRIVATE_KEY_LENGTH);
+                               HMAC_SHA_256_KEY_LENGTH);
   if (result != TEE_SUCCESS) 
   { 
     EMSG("TEE_WriteObjectData failed 0x%08x", result); 
