@@ -104,9 +104,6 @@ static TEE_Result create_private_key(uint32_t param_types, TEE_Param params[4])
   return result;
 }
 
-/**
- * Randomly generates a public and private key pair and a message, and signs the message.
- */
 static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
 {
 	uint32_t exp_param_types = TEE_PARAM_TYPES(
