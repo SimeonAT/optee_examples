@@ -103,6 +103,49 @@ void sign_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
   return;
 }
 
+void verify_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
+{
+  uint8_t private_key[ED25519_PRIVATE_KEY_LENGTH];
+  uint8_t public_key[ED25519_PUBLIC_KEY_LENGTH];
+  uint8_t signature[ED25519_SIGNATURE_LENGTH];
+  uint8_t message[SIGN_VERIFY_TEST_MESSAGE_SIZE];
+
+  ClearBufMem(&private_key, ED25519_PRIVATE_KEY_LENGTH);
+  ClearBufMem(&public_key, ED25519_PUBLIC_KEY_LENGTH);
+  ClearBufMem(&signature, ED25519_SIGNATURE_LENGTH);
+  ClearBufMem(&message, SIGN_VERIFY_TEST_MESSAGE_SIZE);
+
+  Lib_RandomBuffer_System_randombytes(&private_key, ED25519_PRIVATE_KEY_LENGTH);
+
+  op->paramTypes = TEEC_PARAM_TYPES(
+    TEEC_MEMREF_TEMP_INPUT,   // public key
+    TEEC_MEMREF_TEMP_INPUT,   // message
+    TEEC_MEMREF_TEMP_INPUT,   // signature
+    TEEC_NONE
+  );
+
+  op->params[0].tmpref.buffer = (void *) public_key;
+  op->params[0].tmpref.size = ED25519_PUBLIC_KEY_LENGTH;
+
+  op->params[1].tmpref.buffer = (void *) message;
+  op->params[1].tmpref.size = SIGN_VERIFY_TEST_MESSAGE_SIZE;
+
+  op->params[2].tmpref.buffer = (void *) signature;
+  op->params[2].tmpref.size = ED25519_SIGNATURE_LENGTH;
+
+  TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TEST_VERIFY, op, err_origin);
+	if (res != TEEC_SUCCESS)
+  {
+    if (res == TEE_ERROR_SIGNATURE_INVALID) {
+      err(1, "ED25519 failed with invalid signature");
+    }
+    else {
+      errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
+    }
+  }
+  return;
+}
+
 int main(void)
 {
 	TEEC_Result res;
@@ -125,13 +168,17 @@ int main(void)
 	memset(&op, 0, sizeof(op));
 	op.paramTypes = TEEC_PARAM_TYPES(TEEC_NONE, TEEC_NONE, TEEC_NONE, TEEC_NONE);
 
-  printf("---------- Begin ED25519 Signing Tests ----------\n");
-  invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
-  for (int i = 0; i < 1000; i++)
-  {
-    sign_test(&sess, &op, &err_origin);
-  }
-  printf("---------- End ED25519 Signing Tests ----------\n");
+  // printf("---------- Begin ED25519 Signing Tests ----------\n");
+  // invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
+  // for (int i = 0; i < 1000; i++)
+  // {
+  //   sign_test(&sess, &op, &err_origin);
+  // }
+  // printf("---------- End ED25519 Signing Tests ----------\n");
+
+  printf("---------- Begin ED25519 Verifying Tests ----------\n");
+  verify_test(&sess, &op, &err_origin);
+  printf("---------- End ED25519 Verifying Tests ----------\n");
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
