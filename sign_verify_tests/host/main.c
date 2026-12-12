@@ -190,6 +190,17 @@ void verify_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
   return;
 }
 
+void run_all_attestation_tests(size_t msg_size, TEEC_Session *sess, 
+                               TEEC_Operation *op, uint32_t *err_origin)
+{
+  printf("---------- Begin HMAC-SHA256 Attestation Tests: %zu bytes ----------\n", msg_size);
+  for (int i = 0; i < NUM_TRIALS; i++)
+  {
+    attestation_test(msg_size, sess, op, err_origin);
+  }
+  printf("---------- End HMAC-SHA256 Attestation Tests ----------\n"); 
+}
+
 int main(void)
 {
 	TEEC_Result res;
@@ -229,14 +240,7 @@ int main(void)
   }
   printf("---------- End ED25519 Verifying Tests ----------\n");
 
-  printf("---------- Begin HMAC-SHA256 Attestation Tests ----------\n");
-
-  for (int i = 0; i < NUM_TRIALS; i++)
-  {
-    attestation_test(64, &sess, &op, &err_origin);
-  }
-
-  printf("---------- End HMAC-SHA256 Attestation Tests ----------\n");
+  run_all_attestation_tests(64, &sess, &op, &err_origin);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
