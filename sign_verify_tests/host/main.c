@@ -56,7 +56,10 @@ void attestation_test(size_t msg_len, TEEC_Session *sess,
     TEEC_NONE, TEEC_NONE, TEEC_NONE
   );
 
-  Lib_RandomBuffer_System_randombytes(op->params[0].tmpref.buffer, msg_len);
+  uint8_t message[msg_len];
+  Lib_RandomBuffer_System_randombytes(message, msg_len);
+
+  op->params[0].tmpref.buffer = message;
   op->params[0].tmpref.size = msg_len;
 
   struct timespec start_time;
