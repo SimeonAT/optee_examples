@@ -178,11 +178,11 @@ static TEE_Result sign_test(uint32_t param_types, TEE_Param params[4])
   {
 		EMSG("TEE_ReadObjectData failed 0x%08x, read %" PRIu32 " over %u",
 				 result, bytes_read, ED25519_PRIVATE_KEY_LENGTH);
-    return result;
+    return TEE_ERROR_CORRUPT_OBJECT;
 	}
 
-  uint8_t *message = (uint8_t *) params[1].memref.buffer;
-  uint32_t msg_len = params[1].memref.size;
+  uint8_t *message = (uint8_t *) params[0].memref.buffer;
+  uint32_t msg_len = params[0].memref.size;
 
   Hacl_Ed25519_sign(signature, private_key, msg_len, message);
   TEE_CloseObject(PRIVATE_KEY_OBJ);
@@ -255,7 +255,7 @@ static TEE_Result attestation_test(uint32_t param_types, TEE_Param params[4])
   {
 		EMSG("TEE_ReadObjectData failed 0x%08x, read %" PRIu32 " over %u",
 				 result, bytes_read, HMAC_SHA_256_KEY_LENGTH);
-    return result;
+    return TEE_ERROR_CORRUPT_OBJECT;
 	}
 
   uint8_t *message = (uint8_t *) params[0].memref.buffer;
