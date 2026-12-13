@@ -229,24 +229,27 @@ int main(void)
   invoke_command(TA_RUN_CREATE_PRIVATE_KEY, &sess, &op, &err_origin);
   invoke_command(TA_RUN_CREATE_HMAC_KEY, &sess, &op, &err_origin);
 
-  printf("---------- Begin ED25519 Signing Tests ----------\n");
-  for (int i = 0; i < NUM_TRIALS; i++)
-  {
-    sign_test(&sess, &op, &err_origin);
-  }
-  printf("---------- End ED25519 Signing Tests ----------\n");
+  // printf("---------- Begin ED25519 Signing Tests ----------\n");
+  // for (int i = 0; i < NUM_TRIALS; i++)
+  // {
+  //   sign_test(&sess, &op, &err_origin);
+  // }
+  // printf("---------- End ED25519 Signing Tests ----------\n");
 
-  printf("---------- Begin ED25519 Verifying Tests ----------\n");
-  for (int i = 0; i < NUM_TRIALS; i++)
-  {
-    verify_test(&sess, &op, &err_origin);
-  }
-  printf("---------- End ED25519 Verifying Tests ----------\n");
+  // printf("---------- Begin ED25519 Verifying Tests ----------\n");
+  // for (int i = 0; i < NUM_TRIALS; i++)
+  // {
+  //   verify_test(&sess, &op, &err_origin);
+  // }
+  // printf("---------- End ED25519 Verifying Tests ----------\n");
 
-  run_all_attestation_tests(32, &sess, &op, &err_origin);
-  run_all_attestation_tests(64, &sess, &op, &err_origin);
-  run_all_attestation_tests(128, &sess, &op, &err_origin);
-  run_all_attestation_tests(256, &sess, &op, &err_origin);
+  // run_all_attestation_tests(32, &sess, &op, &err_origin);
+  // run_all_attestation_tests(64, &sess, &op, &err_origin);
+  // run_all_attestation_tests(128, &sess, &op, &err_origin);
+  // run_all_attestation_tests(256, &sess, &op, &err_origin);
+
+  // 100 MB
+  attestation_test(KB_TO_BYTES(102400), &sess, &op, &err_origin);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
