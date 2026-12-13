@@ -243,12 +243,10 @@ int main(void)
   // }
   // printf("---------- End ED25519 Verifying Tests ----------\n");
 
-  // run_all_attestation_tests(32, &sess, &op, &err_origin);
-  // run_all_attestation_tests(64, &sess, &op, &err_origin);
-  // run_all_attestation_tests(128, &sess, &op, &err_origin);
-  // run_all_attestation_tests(256, &sess, &op, &err_origin);
-
-  attestation_test(MB_TO_BYTES(10), &sess, &op, &err_origin);
+  for (size_t kb = 25; kb <= 250; kb += 25)
+  {
+    run_all_attestation_tests(KB_TO_BYTES(kb), &sess, &op, &err_origin);
+  }
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
