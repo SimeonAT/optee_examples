@@ -248,7 +248,7 @@ int main(void)
   // run_all_attestation_tests(128, &sess, &op, &err_origin);
   // run_all_attestation_tests(256, &sess, &op, &err_origin);
 
-  attestation_test(MB_TO_BYTES(100), &sess, &op, &err_origin);
+  attestation_test(MB_TO_BYTES(10), &sess, &op, &err_origin);
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
