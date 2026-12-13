@@ -52,7 +52,11 @@ uint32_t get_elapsed_ns(struct timespec start, struct timespec end)
 }
 
 /**
- * https://stackoverflow.com/a/11765441
+ * The following Stack Overflow answer: https://stackoverflow.com/a/11765441,
+ * has example code on how to use `clock_gettime`, which I used for this test/experiment.
+ * 
+ * Furthermore, I got the idea to use `CLOCK_MONOTONIC_RAW` from Claude AI, as `CLOCK_REALTIME`,
+ * which is what I originally use, can be interrupted by the OS.
  */
 void context_switch_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_origin)
 {
@@ -62,7 +66,7 @@ void context_switch_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_o
   ClearBufMem(&start_time, sizeof(start_time));
   ClearBufMem(&end_time, sizeof(end_time));
 
-  clock_gettime(CLOCK_REALTIME, &start_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &start_time);
 
   TEEC_Result res = TEEC_InvokeCommand(sess, TA_RUN_TESTS_VALUE, op, err_origin);
 	if (res != TEEC_SUCCESS)
@@ -70,7 +74,7 @@ void context_switch_test(TEEC_Session *sess, TEEC_Operation *op, uint32_t *err_o
     errx(1, "TEEC_InvokeCommand failed with code 0x%x origin 0x%x", res, *err_origin);
   }
 
-  clock_gettime(CLOCK_REALTIME, &end_time);
+  clock_gettime(CLOCK_MONOTONIC_RAW, &end_time);
   uint32_t elapsed_ns = get_elapsed_ns(start_time, end_time);
 
   printf("Nanoseconds Elapsed: %" PRIu32 "\n", elapsed_ns);

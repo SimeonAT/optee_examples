@@ -10,6 +10,9 @@
  * Additionally, the following Stack Overflow answer: https://stackoverflow.com/a/11765441,
  * has example code on how to use `clock_gettime`, which I used for the tests/experiments
  * source code throughout this file.
+ *
+ * Furthermore, I got the idea to use `CLOCK_MONOTONIC_RAW` from Claude AI, as `CLOCK_REALTIME`,
+ * which is what I originally use, can be interrupted by the OS.
  */
 #include <time.h>
 #include <err.h>
