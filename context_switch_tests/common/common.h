@@ -25,6 +25,6 @@
 
 #define NS_TO_MS(ns) US_TO_MS(NS_TO_US(ns))
 
-#define NUM_TRIALS 1000
+#define NUM_TRIALS 10000
 
 void hexdump(uint8_t *buffer, size_t size, const char* print_string);
