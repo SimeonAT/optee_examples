@@ -37,7 +37,7 @@
 
 #define NS_TO_MS(ns) US_TO_MS(NS_TO_US(ns))
 
-#define NUM_TRIALS 1000
+#define NUM_TRIALS 10000
 
 #define ClearBufMem(buffer, size) memset(buffer, 0, size)
 
