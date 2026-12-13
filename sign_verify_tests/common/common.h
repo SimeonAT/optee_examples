@@ -40,6 +40,7 @@
 #define NUM_TRIALS 10000
 
 #define KB_TO_BYTES(kb) kb * 1024
+#define MB_TO_BYTES(mb) KB_TO_BYTES(mb * 1024)
 
 #define ClearBufMem(buffer, size) memset(buffer, 0, size)
 
