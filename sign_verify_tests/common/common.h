@@ -37,7 +37,7 @@
 
 #define NS_TO_MS(ns) US_TO_MS(NS_TO_US(ns))
 
-#define NUM_TRIALS 100
+#define NUM_TRIALS 10000
 
 #define KB_TO_BYTES(kb) kb * 1024
 #define MB_TO_BYTES(mb) KB_TO_BYTES(mb * 1024)

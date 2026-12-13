@@ -248,6 +248,8 @@ int main(void)
     run_all_attestation_tests(KB_TO_BYTES(kb), &sess, &op, &err_origin);
   }
 
+  run_all_attestation_tests(MB_TO_BYTES(1), &sess, &op, &err_origin);
+
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);
 	return 0;
